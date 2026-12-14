@@ -47,6 +47,27 @@ export function ControlesDeIngreso({ ingreso }: { ingreso: Ingreso }) {
   const [, revocar, revocando] = useActionState<Resultado, FormData>(revocarInvitacion, {});
   const [, renovar, renovando] = useActionState<Resultado, FormData>(renovarInvitacion, {});
   const enlace = ingreso.enlace;
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(enlace!);
+      setCopiado(true);
+    } catch {
+      /*
+       * Algunos navegadores o vistas incrustadas no entregan Clipboard API.
+       * El input sigue siendo el origen visible y este plan B conserva el
+       * botón "Copiar link" en vez de dejarlo sin hacer nada.
+       */
+      const auxiliar = document.createElement("textarea");
+      auxiliar.value = enlace!;
+      auxiliar.style.position = "fixed";
+      auxiliar.style.opacity = "0";
+      document.body.append(auxiliar);
+      auxiliar.select();
+      const funciono = document.execCommand("copy");
+      auxiliar.remove();
+      setCopiado(funciono);
+    }
+  };
 
   return (
     <>
@@ -69,14 +90,9 @@ export function ControlesDeIngreso({ ingreso }: { ingreso: Ingreso }) {
               className="entry-copy"
               data-admin-only="control"
               type="button"
-              onClick={() =>
-                navigator.clipboard.writeText(enlace).then(
-                  () => setCopiado(true),
-                  () => setCopiado(false)
-                )
-              }
+              onClick={copiar}
             >
-              {copiado ? "Copiado" : "Copiar enlace"}
+              {copiado ? "Link copiado" : "Copiar link"}
             </button>
 
             <details className="entry-more">

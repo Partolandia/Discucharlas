@@ -74,24 +74,79 @@
 }
 
 /*
- * La ceja "Vista de administración" ya dice en cada pantalla que estás en modo
- * administración, así que los distintivos "Solo administración" del prototipo
- * sobran: repiten el mismo mensaje una vez por página y otra por panel. Se
- * quita solo la etiqueta; el acento cian y el borde se quedan, que son los
- * que distinguen lo administrativo de lo demás.
+ * La ceja "Vista de administración" ya dice, pantalla por pantalla, en qué
+ * modo estás, así que el distintivo que el prototipo pone en la cabecera de
+ * cada página administrativa sobra: repite el mismo mensaje dos veces.
  */
-.disc-admin-view [data-admin-page="true"]::before,
-.disc-admin-view [data-admin-only="panel"]::after {
+.disc-admin-view [data-admin-page="true"]::before {
   content: none !important;
 }
 
 /*
- * El panel reservaba 23px arriba para que cupiera ese distintivo. Sin él, el
- * hueco queda descuadrado respecto a los otros tres lados.
+ * En los paneles sueltos sí hace falta, porque viven entre contenido que ve
+ * todo el club y hay que poder distinguir de un vistazo qué parte es tuya por
+ * ser administradora. Dice "ADMINISTRADOR" a secas, que es más corto y se lee
+ * sin tener que leerlo.
  */
-.disc-admin-view [data-admin-only="panel"] {
-  padding: 13px !important;
-  margin-top: 14px !important;
+.disc-admin-view [data-admin-only="panel"]::after {
+  content: "ADMINISTRADOR" !important;
+}
+
+/*
+ * El libro de la Guía quedaba con una franja amarilla asomando arriba y las
+ * hojas cortadas abajo. La imagen es mucho más ancha que su hueco, así que el
+ * recorte solo pasa de lado a lado y mover el eje vertical no hace nada: hay
+ * que acercarse un poco y bajar el centro para que entre el libro completo.
+ */
+.feature-guia-art {
+  transform: scale(1.3);
+  transform-origin: 50% 78%;
+}
+
+/*
+ * Cuando la cejilla de sección se queda sin su línea pequeña, el título tiene
+ * que irse al lado derecho igual que cuando van los dos.
+ */
+.session-section-label.solo-titulo {
+  justify-content: flex-end;
+}
+
+/*
+ * La banda coral de la ficha ya no lleva el regreso dentro, así que su
+ * contenido arranca pegado a la izquierda como el resto de las cabeceras.
+ */
+.session-stage-head .eyebrow,
+.session-stage-head h1 {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * Lo que solo puede tocar administración dentro de una tarjeta que ve todo el
+ * club: va en su propio panel cian, debajo del contenido publicado.
+ */
+.admin-inline-editor {
+  margin-top: 14px;
+}
+
+.admin-inline-note {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--admin-accent-dark);
+  margin: 0 0 9px;
+}
+
+.admin-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.admin-inline-editor .note-box {
+  width: 100%;
+  min-height: 96px;
 }
 
 /*
@@ -139,4 +194,208 @@
   .disc-nav-progress::after {
     animation-duration: 2s;
   }
+}
+
+/*
+ * Perfil público. Antes esta ruta montaba un <main> fuera de la rejilla del
+ * cascarón; cuando no había biografía ni intereses, la rejilla se encogía y
+ * la navegación terminaba a media pantalla. Es una página normal ahora, por
+ * eso comparte la altura y el pie fijo de todas las secciones.
+ */
+#perfil-integrante {
+  padding-bottom: 22px;
+}
+
+.member-profile-hero {
+  margin: 0 -12px 14px;
+  padding: 21px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  background: linear-gradient(135deg, rgb(241, 224, 226), rgb(246, 240, 229));
+}
+
+.member-profile-hero > span {
+  margin: 0 auto;
+}
+
+.member-profile-role {
+  margin: 12px 0px 4px;
+  color: var(--club-strong, var(--aub));
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.member-profile-hero h1 {
+  margin: 0;
+  color: var(--aub);
+  font: 500 28px/1.05 var(--serif);
+}
+
+.member-profile-count,
+.member-profile-card p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.member-profile-count {
+  margin: 6px 0 0;
+}
+
+.member-profile-card {
+  margin-top: 10px;
+}
+
+.member-profile-card h2 {
+  margin: 0 0 5px;
+}
+
+.member-profile-card p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+/*
+ * Perfil: teléfono y correo comparten el primer renglón; día y mes el segundo.
+ * La paloma nativa toma el mismo cian de los controles administrativos, sin
+ * añadir una forma o color ajenos al sistema visual.
+ */
+#perfil .setting-row {
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+#perfil .setting-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: 0 0 16px;
+  accent-color: var(--admin-accent);
+}
+
+#perfil .profile-edit-grid label:has(#profileEditEmail) small {
+  min-height: 24px;
+}
+
+/*
+ * Accesos: los enlaces pueden ser largos. Se recortan visualmente dentro de
+ * su campo, pero conservan el valor completo para copiarlo; las acciones se
+ * acomodan en su propia fila y nunca se salen de la tarjeta al abrir "Más".
+ */
+#accesos .entry-card,
+#accesos .social-request {
+  min-width: 0;
+}
+
+#accesos input.entry-link {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#accesos .entry-actions {
+  flex-wrap: wrap;
+}
+
+#accesos .entry-copy {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+#accesos .entry-more {
+  min-width: min(112px, 100%);
+}
+
+#accesos .entry-more[open] {
+  flex-basis: 100%;
+}
+
+#accesos .entry-more[open] summary {
+  margin-bottom: 6px;
+}
+
+#accesos .entry-more form {
+  display: block;
+  margin: 0;
+}
+
+#accesos .entry-more button,
+#accesos .entry-more a {
+  overflow-wrap: anywhere;
+}
+
+#accesos .admin-flow {
+  overflow: hidden;
+}
+
+#accesos .admin-flow .new {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Las operaciones de integrantes son administrativas, no alertas: van en
+ * cian. La eliminación conserva su rojo porque sí borra una cuenta. Cada
+ * confirmación ocupa el ancho completo de la fila para que no se encime con
+ * los otros botones.
+ */
+#miembros-admin .member-admin-actions {
+  min-width: 0;
+  align-items: flex-start;
+}
+
+#miembros-admin .member-admin-actions > form {
+  max-width: 100%;
+}
+
+#miembros-admin .admin-member-action {
+  border-color: var(--admin-accent) !important;
+  background: var(--admin-tint) !important;
+  color: var(--admin-accent-dark) !important;
+}
+
+#miembros-admin .member-admin-actions .club-panel {
+  display: grid;
+  gap: 8px;
+  max-width: min(100%, 260px);
+  margin-top: 5px;
+  padding: 10px;
+  color: var(--admin-accent-dark);
+  background: var(--admin-tint);
+  border-color: var(--admin-accent);
+}
+
+#miembros-admin .member-admin-actions .admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/*
+ * La vuelta de la boleta era deliberadamente minúscula por una regla del
+ * prototipo. Se restaura el mismo blanco y área táctil de las demás vueltas.
+ */
+#voto .club-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/*
+ * "1. PROPUESTAS" y "2. VOTACIONES" son encabezados editoriales, no etiquetas
+ * técnicas. El volcado tardío les había dejado la sans en negritas; se
+ * restauran a la serif de los demás títulos de sección.
+ */
+.club-section-title {
+  color: var(--aub) !important;
+  font: 600 16px/1.15 var(--serif) !important;
+  letter-spacing: 0.045em !important;
 }

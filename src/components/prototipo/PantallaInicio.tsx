@@ -112,14 +112,13 @@ export function PantallaInicio({
         </div>
       </article>
 
-      {/* El prototipo lo deja siempre en el DOM y lo enciende cuando hay
-          portada que encuadrar. */}
-      {esAdmin && (
+      {/* Justo debajo del hero, para que se vea a qué imagen se refiere. */}
+      {esAdmin && sesion && (
         <EncuadreDePortada
-          activo={Boolean(sesion?.portada)}
-          sesion={sesion?.id ?? ""}
-          x={sesion?.encuadre.x ?? 50}
-          y={sesion?.encuadre.y ?? 50}
+          hayPortada={Boolean(sesion.portada)}
+          sesion={sesion.id}
+          x={sesion.encuadre.x}
+          y={sesion.encuadre.y}
         />
       )}
 
@@ -202,7 +201,7 @@ export function PantallaInicio({
           <span>Conocer cómo funciona</span>
         </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="Libro abierto" src={IMAGENES.guia} />
+        <img alt="Libro abierto" className="feature-guia-art" src={IMAGENES.guia} />
       </button>
 
       <section className="community-preview">

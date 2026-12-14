@@ -8,6 +8,7 @@ import { Backline } from "@/components/prototipo/Backline";
 import { Asistencia } from "@/components/discucharla/Asistencia";
 import { Aportes } from "@/components/discucharla/Aportes";
 import { NotaPrivada } from "@/components/discucharla/NotaPrivada";
+import { ResumenEpisodio } from "@/components/discucharla/ResumenEpisodio";
 import { Calificacion } from "@/components/discucharla/Calificacion";
 import { Comentar } from "@/components/discucharla/Comentar";
 import { AgregarEnlace } from "@/components/discucharla/AgregarEnlace";
@@ -72,14 +73,16 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
 
   return (
     <section className="page session-page active" id="sesion">
+      {/*
+       * El regreso va arriba y sobre el fondo normal, como en el Historial, y
+       * no dentro de la banda coral: ahí empujaba el título a media pantalla.
+       * Se vuelve a Inicio, que es de donde se entra a la próxima Discucharla.
+       */}
+      <Backline a="/inicio" texto="Volver a Inicio" />
+
       <header className="session-stage-head">
-        <div className="session-head-row">
-          <Backline a="/calendario" texto="Volver al calendario" />
-          <div>
-            <div className="eyebrow">SESIÓN</div>
-            <h1>Discucharla</h1>
-          </div>
-        </div>
+        <div className="eyebrow">SESIÓN</div>
+        <h1>Discucharla</h1>
       </header>
 
       <article className="session-editorial-hero">
@@ -150,23 +153,11 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
         </>
       )}
 
-      <div className="session-section-label conversation-label">
-        <span>PARA LLEGAR CON IDEAS</span>
+      <div className="session-section-label conversation-label solo-titulo">
         <b>Contenido y conversación</b>
       </div>
 
-      <section className="content-card session-card session-card-summary">
-        <div className="session-card-icon">“</div>
-        <span className="mini-kicker">RESUMEN</span>
-        <h2>De qué trata este episodio</h2>
-        <div>
-          {sesion.summary ? (
-            <p style={{ whiteSpace: "pre-line" }}>{sesion.summary}</p>
-          ) : (
-            <p className="compact-empty">Aún no agregamos el resumen de este episodio.</p>
-          )}
-        </div>
-      </section>
+      <ResumenEpisodio sesion={id} resumen={sesion.summary} esAdmin={esAdmin} />
 
       <NotaPrivada sesion={id} nota={nota.data?.note ?? ""} />
 

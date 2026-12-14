@@ -99,11 +99,7 @@ export default async function AdminIntegrantes() {
                         ? `${nombre} dejará de poder activar discucharlas, cerrar votaciones y gestionar accesos.`
                         : undefined
                     }
-                    clase={
-                      p.role === "admin"
-                        ? "mini-btn role-action revoke"
-                        : "mini-btn role-action"
-                    }
+                    clase="mini-btn admin-member-action"
                   >
                     {p.role === "admin" ? "Quitar rol admin" : "Hacer administrador"}
                   </BotonAccion>
@@ -113,7 +109,7 @@ export default async function AdminIntegrantes() {
                   <BotonAccion
                     accion={cambiarEstadoCuenta}
                     campos={{ integrante: p.id, estado: suspendida ? "active" : "suspended" }}
-                    tono={suspendida ? "normal" : "delicado"}
+                    clase="mini-btn admin-member-action"
                     confirmacion={
                       suspendida
                         ? undefined
@@ -128,7 +124,7 @@ export default async function AdminIntegrantes() {
                   <BotonAccion
                     accion={transferirPropiedad}
                     campos={{ integrante: p.id }}
-                    tono="delicado"
+                    clase="mini-btn admin-member-action"
                     confirmacion={`${nombre} pasará a ser la propietaria del club. Tú sigues siendo administradora, pero ya no podrás transferir la propiedad.`}
                   >
                     Transferir propiedad

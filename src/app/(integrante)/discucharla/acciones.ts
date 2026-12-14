@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
-import { exigirIntegrante } from "@/lib/sesion";
+import { exigirIntegrante, exigirAdministradora } from "@/lib/sesion";
 
 export type Resultado = { error?: string; exito?: string };
 
@@ -197,6 +197,32 @@ export async function comentar(_previo: Resultado, datos: FormData): Promise<Res
   if (error) return { error: "No se pudo publicar tu comentario." };
   revalidatePath(`/discucharla/${leido.data.sesion}`);
   return {};
+}
+
+const resumen = z.object({
+  sesion: z.string().uuid(),
+  texto: z.string().trim().max(5000),
+});
+
+/**
+ * El resumen del episodio lo escribe administración y lo lee todo el club.
+ * Aquí se vuelve a pedir el permiso aunque la pantalla ya esconda el campo:
+ * esconder no es impedir.
+ */
+export async function guardarResumen(_previo: Resultado, datos: FormData): Promise<Resultado> {
+  await exigirAdministradora();
+  const leido = resumen.safeParse({ sesion: datos.get("sesion"), texto: datos.get("texto") ?? "" });
+  if (!leido.success) return { error: "El resumen es demasiado largo." };
+
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase
+    .from("sessions")
+    .update({ summary: leido.data.texto || null })
+    .eq("id", leido.data.sesion);
+
+  if (error) return { error: "No se pudo guardar el resumen." };
+  revalidatePath(`/discucharla/${leido.data.sesion}`);
+  return { exito: "Resumen guardado. Ya lo ve todo el club." };
 }
 
 const material = z.object({

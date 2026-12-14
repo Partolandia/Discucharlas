@@ -6,15 +6,18 @@ import { guardarEncuadre, type Resultado } from "@/app/(admin)/admin/acciones";
 /**
  * `#homeCoverTools` del prototipo: la portada es cuadrada y el hero una
  * franja, así que administración elige qué parte se ve.
+ *
+ * El panel se enseña siempre que haya una próxima Discucharla, aunque todavía
+ * no tenga portada: así queda claro desde Inicio que esa imagen se puede
+ * cambiar y dónde se cambia.
  */
 export function EncuadreDePortada({
-  activo,
+  hayPortada,
   sesion,
   x,
   y,
 }: {
-  /** Sin portada no hay nada que encuadrar: el bloque se queda oculto. */
-  activo: boolean;
+  hayPortada: boolean;
   sesion: string;
   x: number;
   y: number;
@@ -22,8 +25,20 @@ export function EncuadreDePortada({
   const [estado, accion, pendiente] = useActionState<Resultado, FormData>(guardarEncuadre, {});
   const [abierto, setAbierto] = useState(false);
 
+  if (!hayPortada) {
+    return (
+      <div data-admin-only="panel" id="homeCoverTools">
+        <h3>Portada de la próxima Discucharla</h3>
+        <p className="club-muted">
+          Esta Discucharla todavía no tiene portada propia, así que arriba se ve la imagen de la
+          app. Cuando subas una desde Crear Discucharla, aquí podrás encuadrarla.
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <div data-admin-only="panel" hidden={!activo} id="homeCoverTools">
+    <div data-admin-only="panel" id="homeCoverTools">
       <button
         className="club-back"
         data-admin-only="control"

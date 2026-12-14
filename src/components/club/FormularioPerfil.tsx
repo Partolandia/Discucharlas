@@ -46,6 +46,18 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
           />
         </label>
         <label>
+          Teléfono
+          <input
+            className="form-input"
+            id="profileEditPhone"
+            name="telefono"
+            type="tel"
+            autoComplete="tel"
+            defaultValue={perfil.phone ?? ""}
+            maxLength={40}
+          />
+        </label>
+        <label>
           Correo electrónico
           <input
             className="form-input"
@@ -57,18 +69,6 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
           <small className="club-muted">
             El correo identifica tu cuenta. Para cambiarlo, escríbele a administración.
           </small>
-        </label>
-        <label>
-          Teléfono
-          <input
-            className="form-input"
-            id="profileEditPhone"
-            name="telefono"
-            type="tel"
-            autoComplete="tel"
-            defaultValue={perfil.phone ?? ""}
-            maxLength={40}
-          />
         </label>
         <label>
           Cumpleaños · día
@@ -90,6 +90,8 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
             type="number"
             min={1}
             max={12}
+            inputMode="numeric"
+            placeholder="01–12"
             defaultValue={perfil.birthday_month ?? ""}
           />
         </label>

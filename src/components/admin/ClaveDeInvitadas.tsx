@@ -30,13 +30,14 @@ export function ClaveDeInvitadas({ clave }: { clave: { id: string; codigo: strin
     <section className="content-card guest-code-card">
       <h2>Acceso para invitados</h2>
       <p className="proposal-intro">
-        Este código está activo para que cualquier persona invitada pueda ingresar y visualizar la
-        información de la próxima Discucharla sin crear una cuenta.
+        Con esta clave el invitado tendrá acceso a visualizar la ficha e información de la próxima
+        Discucharla: nombre, fecha, lugar, enlace al episodio, confirmar asistencia y decir si lleva
+        algo a la sesión.
       </p>
 
       <div className="guest-code-current">
         <span>Código vigente</span>
-        <b id="guestCode">{clave ? clave.codigo || "Sin código visible" : "Sin código activo"}</b>
+        <b id="guestCode">{clave?.codigo || "Genera una clave nueva"}</b>
       </div>
 
       <div className="guest-code-actions">
@@ -58,7 +59,7 @@ export function ClaveDeInvitadas({ clave }: { clave: { id: string; codigo: strin
           type="button"
           onClick={() => setVista(vista === "confirmar" ? "normal" : "confirmar")}
         >
-          Cambiar código
+          Generar clave nueva
         </button>
       </div>
 
@@ -108,7 +109,7 @@ export function ClaveDeInvitadas({ clave }: { clave: { id: string; codigo: strin
         hidden={vista !== "confirmar"}
         id="guestCodeConfirm"
       >
-          <p>Al generar un nuevo código, el código actual dejará de funcionar. ¿Continuar?</p>
+          <p>Al generar una clave nueva, la actual dejará de funcionar. ¿Continuar?</p>
           <div className="guest-code-editor-actions">
             <button
               className="mini-btn primary"
@@ -117,7 +118,7 @@ export function ClaveDeInvitadas({ clave }: { clave: { id: string; codigo: strin
               id="confirmChangeGuestCodeBtn"
               type="submit"
             >
-              Sí, cambiar código
+              Sí, generar clave
             </button>
             <button
               className="mini-btn"

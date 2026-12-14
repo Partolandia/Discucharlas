@@ -16,13 +16,18 @@ export function nuevoToken() {
   return randomBytes(32).toString("base64url");
 }
 
-// Sin I, O, 0 ni 1: esta clave se dicta en voz alta y se teclea a mano.
-const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/*
+ * Esta clave se dicta y se escribe a mano. Una palabra del vocabulario del
+ * club con tres números es bastante más recordable que una serie opaca sin
+ * convertirla en credencial de cuenta: las invitadas no se autentican y el
+ * servidor sigue validando su hash antes de dar acceso.
+ */
+const PALABRAS_INVITADA = ["CIRCULO", "CHARLA", "ESCUCHA", "PODCAST", "SESION", "CLUB"];
 
-export function nuevaClaveDeInvitada(largo = 8) {
-  let clave = "";
-  for (let i = 0; i < largo; i++) clave += ALFABETO[randomInt(ALFABETO.length)];
-  return `${clave.slice(0, 4)}-${clave.slice(4)}`;
+export function nuevaClaveDeInvitada() {
+  const palabra = PALABRAS_INVITADA[randomInt(PALABRAS_INVITADA.length)];
+  const numeros = randomInt(100, 1000);
+  return `${palabra}-${numeros}`;
 }
 
 /** Normaliza lo que teclea una invitada antes de compararlo. */

@@ -162,7 +162,7 @@ export default async function AdminAccesos() {
         etiquetaEnvio="＋ Crear ingreso"
         id="createInviteBtn"
       >
-        <h2>Crear ingreso de nuevo integrante</h2>
+        <h2>Crear link de ingreso de un nuevo integrante</h2>
         <p className="access-helper">
           Crea un enlace de un solo uso para una persona, sin una solicitud previa.
         </p>
@@ -177,7 +177,7 @@ export default async function AdminAccesos() {
       </FormularioAccion>
 
       <section className="content-card admin-generated-invites">
-        <h2>Ingresos creados por administración</h2>
+        <h2>Links de ingreso creados por administración</h2>
         <ActualizarIngresos />
         <div id="inviteList">
           {sueltos.length > 0 ? (

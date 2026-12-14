@@ -36,7 +36,9 @@ const RUTAS: Array<[string, Pantalla]> = [
   ["/guia", { id: "guia", seccion: "inicio", pestana: "inicio", titulo: "Guía del club" }],
   ["/avisos", { id: "notificaciones", seccion: "", pestana: null, titulo: "Notificaciones" }],
   ["/calendario", { id: "calendario", seccion: "calendario", pestana: "calendario", titulo: "Calendario" }],
-  ["/discucharla", { id: "sesion", seccion: "", pestana: null, titulo: "Discucharla" }],
+  // A la ficha se entra desde Inicio, así que la pestaña de Inicio se queda
+  // encendida mientras la lees, igual que en el Historial.
+  ["/discucharla", { id: "sesion", seccion: "inicio", pestana: "inicio", titulo: "Discucharla" }],
   ["/propuestas/votar", { id: "voto", seccion: "propuestas", pestana: "propuestas", titulo: "Resultados de votación" }],
   ["/propuestas/nueva", { id: "proponer", seccion: "propuestas", pestana: "propuestas", titulo: "Nueva propuesta" }],
   ["/propuestas/lista", { id: "club-proposals", seccion: "propuestas", pestana: "propuestas", titulo: "Propuestas" }],
