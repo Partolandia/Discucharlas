@@ -102,6 +102,68 @@
   padding: 11px 12px;
 }
 
+/* La ficha replica los cuatro accesos de portada del prototipo. Dos de ellos
+ * son formularios para que la subida y la eliminación sigan autorizándose en
+ * el servidor, sin alterar la retícula compacta de los botones. */
+#sesion .session-cover-admin-actions > form {
+  display: contents;
+}
+
+#sesion .session-cover-admin-actions .session-admin-button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  border: 1.5px solid var(--admin-accent);
+  border-radius: 999px;
+  padding: 8px 6px;
+  background: var(--admin-tint);
+  color: var(--admin-accent-dark);
+  font: 700 9px/1.15 var(--sans);
+  text-align: center;
+  cursor: pointer;
+}
+
+#sesion .session-admin-message {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+#sesion .session-cover-focus {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+#sesion .session-cover-focus > b {
+  font-family: var(--serif);
+}
+
+#sesion .session-cover-focus > p {
+  margin: 0;
+}
+
+#sesion .session-cover-focus label {
+  display: grid;
+  gap: 4px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+#sesion .session-cover-focus input[type="range"] {
+  width: 100%;
+  accent-color: var(--admin-accent);
+}
+
+#sesion .state-control .session-admin-message {
+  flex-basis: 100%;
+}
+
 /*
  * La franja global deja claro que la cuenta tiene permisos especiales. Los
  * controles dentro del contenido se siguen identificando en cyan para que

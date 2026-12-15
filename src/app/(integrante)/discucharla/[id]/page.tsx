@@ -12,6 +12,7 @@ import { ResumenEpisodio } from "@/components/discucharla/ResumenEpisodio";
 import { Calificacion } from "@/components/discucharla/Calificacion";
 import { Comentar } from "@/components/discucharla/Comentar";
 import { AgregarEnlace } from "@/components/discucharla/AgregarEnlace";
+import { ControlesSesionAdmin } from "@/components/discucharla/ControlesSesionAdmin";
 
 export default async function Discucharla({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -120,11 +121,33 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
           className="detail-photo session-hero-photo"
           style={
             sesion.image_path
-              ? { backgroundImage: `url(${sesion.image_path})`, backgroundSize: "cover" }
+              ? {
+                  backgroundImage: `url(${sesion.image_path})`,
+                  backgroundSize: "cover",
+                  backgroundPosition: `${sesion.focus_x}% ${sesion.focus_y}%`,
+                }
               : undefined
           }
         />
       </article>
+
+      {esAdmin && (
+        <ControlesSesionAdmin
+          sesion={{
+            id,
+            titulo: sesion.episode_title,
+            podcast: sesion.podcast_name,
+            url: sesion.episode_url,
+            fecha: sesion.date,
+            inicio: sesion.start_time,
+            fin: sesion.end_time,
+            lugar: sesion.place,
+            estado,
+            focusX: sesion.focus_x,
+            focusY: sesion.focus_y,
+          }}
+        />
+      )}
 
       {estado === "cancelled" && (
         <div className="cloud-next-step">

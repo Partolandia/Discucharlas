@@ -5,7 +5,7 @@ import { z } from "zod";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { crearClienteAdministrador } from "@/lib/supabase/administrador";
 import { exigirAdministradora } from "@/lib/sesion";
-import { guardarImagen } from "@/lib/imagenes";
+import { borrarImagen, guardarImagen } from "@/lib/imagenes";
 import { hashear, nuevoToken, nuevaClaveDeInvitada } from "@/lib/tokens";
 export type Resultado = { error?: string; exito?: string; secreto?: string };
 
@@ -173,6 +173,132 @@ export async function cambiarEstadoDiscucharla(
   revalidatePath("/calendario");
   revalidatePath("/inicio");
   return {};
+}
+
+const actualizacionFicha = z.object({
+  sesion: z.string().uuid(),
+  episodio: z.string().trim().min(1, "Ponle el título del episodio.").max(200),
+  podcast: z.string().trim().max(160),
+  url: z.union([z.string().trim().url("Ese enlace no parece válido."), z.literal("")]),
+  fecha: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal("")]),
+  inicio: z.union([z.string().regex(/^\d{2}:\d{2}$/), z.literal("")]),
+  fin: z.union([z.string().regex(/^\d{2}:\d{2}$/), z.literal("")]),
+  lugar: z.string().trim().max(200),
+  estado: z.enum(["draft", "upcoming", "past", "cancelled"]),
+});
+
+/**
+ * Actualiza los datos visibles desde la ficha. `activate_session` conserva la
+ * garantía de que solo exista una Discucharla próxima, incluso si el cambio
+ * nació en esta pantalla y no en el administrador general.
+ */
+export async function actualizarFichaDiscucharla(
+  _previo: Resultado,
+  datos: FormData
+): Promise<Resultado> {
+  await exigirAdministradora();
+  const leido = actualizacionFicha.safeParse({
+    sesion: datos.get("sesion"),
+    episodio: datos.get("episodio"),
+    podcast: datos.get("podcast") ?? "",
+    url: datos.get("url") ?? "",
+    fecha: datos.get("fecha") ?? "",
+    inicio: datos.get("inicio") ?? "",
+    fin: datos.get("fin") ?? "",
+    lugar: datos.get("lugar") ?? "",
+    estado: datos.get("estado"),
+  });
+  if (!leido.success) return { error: leido.error.issues[0].message };
+
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase
+    .from("sessions")
+    .update({
+      episode_title: leido.data.episodio,
+      podcast_name: leido.data.podcast,
+      episode_url: leido.data.url || null,
+      date: leido.data.fecha || null,
+      start_time: leido.data.inicio || null,
+      end_time: leido.data.fin || null,
+      place: leido.data.lugar || null,
+      status: leido.data.estado === "upcoming" ? "draft" : leido.data.estado,
+    })
+    .eq("id", leido.data.sesion);
+  if (error) return { error: comoMensaje(error, "No se pudieron guardar los datos.")! };
+
+  if (leido.data.estado === "upcoming") {
+    const { error: activacion } = await supabase.rpc("activate_session", {
+      p_session_id: leido.data.sesion,
+    });
+    if (activacion) return { error: comoMensaje(activacion, "No se pudo activar la ficha.")! };
+  }
+
+  revalidarFicha(leido.data.sesion);
+  return { exito: "Datos de la sesión guardados." };
+}
+
+const portadaFicha = z.object({ sesion: z.string().uuid() });
+
+export async function cambiarPortadaDiscucharla(
+  _previo: Resultado,
+  datos: FormData
+): Promise<Resultado> {
+  await exigirAdministradora();
+  const leido = portadaFicha.safeParse({ sesion: datos.get("sesion") });
+  if (!leido.success) return { error: "Discucharla no válida." };
+
+  const nueva = await guardarImagen(datos.get("portada"), "sesiones");
+  if (nueva.error) return { error: nueva.error };
+  if (!nueva.url) return { error: "Elige una imagen para cambiar la portada." };
+
+  const supabase = await crearClienteServidor();
+  const { data: actual, error: lectura } = await supabase
+    .from("sessions")
+    .select("image_path")
+    .eq("id", leido.data.sesion)
+    .maybeSingle();
+  if (lectura || !actual) return { error: "La Discucharla ya no existe." };
+
+  const { error } = await supabase
+    .from("sessions")
+    .update({ image_path: nueva.url })
+    .eq("id", leido.data.sesion);
+  if (error) return { error: comoMensaje(error, "No se pudo cambiar la portada.")! };
+  if (actual.image_path && actual.image_path !== nueva.url) await borrarImagen(actual.image_path);
+
+  revalidarFicha(leido.data.sesion);
+  return { exito: "Portada actualizada." };
+}
+
+export async function quitarPortadaDiscucharla(
+  _previo: Resultado,
+  datos: FormData
+): Promise<Resultado> {
+  await exigirAdministradora();
+  const leido = portadaFicha.safeParse({ sesion: datos.get("sesion") });
+  if (!leido.success) return { error: "Discucharla no válida." };
+
+  const supabase = await crearClienteServidor();
+  const { data: actual } = await supabase
+    .from("sessions")
+    .select("image_path")
+    .eq("id", leido.data.sesion)
+    .maybeSingle();
+  if (!actual) return { error: "La Discucharla ya no existe." };
+  const { error } = await supabase.from("sessions").update({ image_path: null }).eq("id", leido.data.sesion);
+  if (error) return { error: comoMensaje(error, "No se pudo quitar la portada.")! };
+  await borrarImagen(actual.image_path);
+
+  revalidarFicha(leido.data.sesion);
+  return { exito: "Portada eliminada." };
+}
+
+function revalidarFicha(id: string) {
+  revalidatePath(`/discucharla/${id}`);
+  revalidatePath("/inicio");
+  revalidatePath("/calendario");
+  revalidatePath("/nuestras-discucharlas");
+  revalidatePath("/admin/discucharlas");
 }
 
 const asistencia = z.object({
