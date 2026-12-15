@@ -158,6 +158,47 @@ export async function pedirCambioDeContrasena(
   return { exito: "Si el correo está disponible, recibirás un enlace para elegir tu contraseña." };
 }
 
+const nuevaContrasena = z
+  .object({
+    actual: z.string().min(1, "Escribe tu contraseña actual."),
+    nueva: z.string().min(8, "La contraseña nueva debe tener al menos 8 caracteres."),
+    confirmacion: z.string(),
+  })
+  .refine((datos) => datos.nueva === datos.confirmacion, {
+    message: "Las dos contraseñas nuevas no coinciden.",
+  });
+
+/**
+ * Cambio de contraseña desde Ajustes. Se comprueba la contraseña actual antes
+ * de actualizarla, así que no depende de que haya SMTP o una URL de retorno
+ * configurada para los correos de recuperación.
+ */
+export async function cambiarContrasena(
+  _previo: Resultado,
+  datos: FormData
+): Promise<Resultado> {
+  void _previo;
+  const perfil = await exigirIntegrante();
+  const leido = nuevaContrasena.safeParse({
+    actual: datos.get("actual") ?? "",
+    nueva: datos.get("nueva") ?? "",
+    confirmacion: datos.get("confirmacion") ?? "",
+  });
+  if (!leido.success) return { error: leido.error.issues[0]?.message ?? "Datos no válidos." };
+
+  const supabase = await crearClienteServidor();
+  const { error: errorActual } = await supabase.auth.signInWithPassword({
+    email: perfil.email,
+    password: leido.data.actual,
+  });
+  if (errorActual) return { error: "La contraseña actual no coincide." };
+
+  const { error } = await supabase.auth.updateUser({ password: leido.data.nueva });
+  if (error) return { error: "No se pudo actualizar la contraseña. Inténtalo otra vez." };
+
+  return { exito: "Contraseña actualizada." };
+}
+
 /**
  * Cierra la cuenta de forma recuperable: la suspende y cierra sesión. La
  * función de base garantiza que nunca desaparezca la última administradora.

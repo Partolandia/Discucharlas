@@ -5,7 +5,6 @@ import { useActionState, useState } from "react";
 import {
   cambiarAvisos,
   cerrarCuenta,
-  pedirCambioDeContrasena,
   type Resultado,
 } from "@/app/(integrante)/club/acciones";
 
@@ -30,10 +29,6 @@ export function AjustesCuenta({
   rol: string;
 }) {
   const [avisos, accionAvisos, guardandoAvisos] = useActionState<Resultado, FormData>(cambiarAvisos, {});
-  const [contrasena, accionContrasena, enviando] = useActionState<Resultado, FormData>(
-    pedirCambioDeContrasena,
-    {}
-  );
   const [cuenta, accionCuenta, cerrando] = useActionState<Resultado, FormData>(cerrarCuenta, {});
   const [confirmarCierre, setConfirmarCierre] = useState(false);
 
@@ -63,16 +58,13 @@ export function AjustesCuenta({
         <Estado estado={avisos} />
       </form>
 
-      <form action={accionContrasena} className="setting-row">
+      <Link className="setting-row settings-link-row" href="/ajustes/contrasena">
         <span>
           <b>Cambiar contraseña</b>
           <small>Actualiza tu acceso</small>
         </span>
-        <button className="settings-chevron" disabled={enviando} type="submit" aria-label="Cambiar contraseña">
-          ›
-        </button>
-        <Estado estado={contrasena} />
-      </form>
+        <b aria-hidden="true">›</b>
+      </Link>
 
       <div className="setting-row">
         <span>

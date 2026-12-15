@@ -486,3 +486,59 @@
   font-size: 9px;
   font-weight: 700;
 }
+
+/* La subpantalla de contraseña conserva el lenguaje editorial de Ajustes. */
+#cambiar-contrasena {
+  padding-bottom: 24px;
+}
+
+.password-change-head {
+  margin: 0 -12px 14px;
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(120deg, rgb(244, 228, 200), rgb(246, 240, 229));
+}
+
+.password-change-head .eyebrow {
+  color: rgb(167, 120, 0);
+}
+
+.password-change-head h1 {
+  margin: 4px 0 6px;
+}
+
+.password-change-head p {
+  max-width: 260px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.password-change-card {
+  display: grid;
+  gap: 11px;
+}
+
+.password-change-card label {
+  display: grid;
+  gap: 5px;
+  color: var(--aub);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.password-change-card .new {
+  width: 100%;
+  margin: 2px 0 0;
+}
+
+.password-change-message {
+  margin: 0;
+  color: var(--olive-strong);
+  font-size: 10px;
+}
+
+.password-change-message.error {
+  color: var(--coral);
+}
