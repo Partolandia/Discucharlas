@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { aceptarInvitacion, type Resultado } from "@/app/invitacion/acciones";
 import { Aviso } from "@/components/ui/Aviso";
+import { InputContrasena } from "@/components/ui/InputContrasena";
 
 export function FormularioInvitacion({
   token,
@@ -77,20 +78,18 @@ export function FormularioInvitacion({
       <div className="member-invite-grid two">
         <label>
           Contraseña*
-          <input
+          <InputContrasena
             className="form-input"
             name="password"
-            type="password"
             autoComplete="new-password"
             required
           />
         </label>
         <label>
           Confirmar contraseña*
-          <input
+          <InputContrasena
             className="form-input"
             name="confirmacion"
-            type="password"
             autoComplete="new-password"
             required
           />

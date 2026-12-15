@@ -542,3 +542,39 @@
 .password-change-message.error {
   color: var(--coral);
 }
+
+/*
+ * Mostrar/Ocultar para cualquier contraseña. El botón está dentro del campo
+ * visualmente, conserva un área táctil amplia y no cambia el valor que viaja
+ * al servidor.
+ */
+.password-input {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.password-input > input {
+  padding-right: 68px !important;
+}
+
+.password-visibility {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  min-height: 30px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 7px;
+  padding: 5px 8px;
+  background: transparent;
+  color: var(--admin-accent-dark);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.password-visibility:focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 1px;
+}

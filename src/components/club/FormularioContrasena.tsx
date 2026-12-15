@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { cambiarContrasena, type Resultado } from "@/app/(integrante)/club/acciones";
+import { InputContrasena } from "@/components/ui/InputContrasena";
 
 /** Cambio de contraseña dentro de la sesión, sin depender de un correo. */
 export function FormularioContrasena() {
@@ -11,28 +12,26 @@ export function FormularioContrasena() {
     <form action={accion} className="content-card password-change-card">
       <label>
         Contraseña actual
-        <input autoComplete="current-password" className="form-input" name="actual" required type="password" />
+        <InputContrasena autoComplete="current-password" className="form-input" name="actual" required />
       </label>
       <label>
         Contraseña nueva
-        <input
+        <InputContrasena
           autoComplete="new-password"
           className="form-input"
           minLength={8}
           name="nueva"
           required
-          type="password"
         />
       </label>
       <label>
         Repite la contraseña nueva
-        <input
+        <InputContrasena
           autoComplete="new-password"
           className="form-input"
           minLength={8}
           name="confirmacion"
           required
-          type="password"
         />
       </label>
       {(estado.error ?? estado.exito) && (
