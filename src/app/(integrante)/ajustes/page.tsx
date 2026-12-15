@@ -7,7 +7,11 @@ export const metadata = { title: "Ajustes" };
 
 export default async function Ajustes() {
   const perfil = await exigirIntegrante();
-  const rol = perfil.is_owner ? "Propietaria" : perfil.role === "admin" ? "Administradora" : "Integrante";
+  const rol = perfil.is_owner
+    ? "Propietaria · Administradora"
+    : perfil.role === "admin"
+      ? "Administradora"
+      : "Integrante";
 
   return (
     <section className="page active" id="ajustes">
