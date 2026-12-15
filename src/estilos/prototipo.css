@@ -164,6 +164,100 @@
   flex-basis: 100%;
 }
 
+/* Ajustes editoriales de los tres paneles administrativos de la ficha. */
+#sesion :is(.session-cover-admin, .session-details-admin, .session-state)[data-admin-only="panel"] {
+  margin: 22px 4px 18px !important;
+  padding: 27px 15px 15px !important;
+}
+
+#sesion .session-cover-admin-copy,
+#sesion .session-details-admin-copy {
+  text-align: center;
+}
+
+#sesion .session-cover-admin-copy .mini-kicker,
+#sesion .session-details-admin-copy .mini-kicker {
+  margin-bottom: 7px !important;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+#sesion .session-cover-admin-copy b,
+#sesion .session-details-admin-copy b {
+  display: block;
+  font: 600 19px/1.1 var(--serif);
+}
+
+#sesion .session-cover-admin-copy small,
+#sesion .session-details-admin-copy small {
+  display: block;
+  max-width: 260px;
+  margin: 6px auto 13px;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+#sesion .session-cover-admin-actions {
+  gap: 8px !important;
+}
+
+#sesion .session-cover-admin-actions :is(button, .session-admin-button) {
+  min-height: 42px;
+  font-weight: 800 !important;
+}
+
+#sesion .session-state {
+  display: grid !important;
+  justify-items: center;
+  gap: 9px;
+  text-align: center;
+}
+
+#sesion .session-state > b {
+  font: 600 16px/1.2 var(--serif) !important;
+  letter-spacing: -0.01em;
+}
+
+#sesion .session-state select {
+  width: min(100%, 190px);
+  min-height: 39px;
+  margin: 0 auto;
+  padding: 8px 30px 8px 12px !important;
+  font-weight: 800 !important;
+  text-align: center;
+}
+
+#sesion .session-details-admin-head {
+  align-items: center;
+}
+
+#sesion .session-details-admin-head > button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding-inline: 14px;
+  font-weight: 800;
+}
+
+#sesion .session-details-editor {
+  margin-top: 15px;
+  padding-top: 15px;
+}
+
+#sesion .session-details-grid {
+  gap: 11px;
+}
+
+#sesion .session-details-grid input {
+  min-height: 42px;
+  font-size: 11px !important;
+}
+
+#sesion :is(.session-cover-focus, .session-details-editor) .admin-actions {
+  justify-content: center;
+  gap: 9px;
+  margin-top: 14px;
+}
+
 /*
  * La franja global deja claro que la cuenta tiene permisos especiales. Los
  * controles dentro del contenido se siguen identificando en cyan para que
