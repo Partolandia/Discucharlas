@@ -36,6 +36,14 @@ const origenesDeDesarrollo = [
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: origenesDeDesarrollo,
+  experimental: {
+    // Las portadas permitidas por la app pesan hasta 5 MB. Server Actions usa
+    // 1 MB de forma predeterminada y rechaza el formulario antes de ejecutar
+    // `guardarImagen`; el margen adicional cubre el multipart del formulario.
+    serverActions: {
+      bodySizeLimit: "6mb",
+    },
+  },
   env: {
     VERSION_COMPILADA: versionCompilada(),
     COMPILADA_EN: new Date().toISOString(),
