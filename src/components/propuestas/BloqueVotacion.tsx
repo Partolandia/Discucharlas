@@ -141,15 +141,10 @@ export async function BloqueVotacion({
             </span>
             <h2 id="clubVotingHeadline">{ronda?.title ?? "Pronto elegiremos qué escuchar"}</h2>
             <p id="clubVotingDescription">{descripcion}</p>
-            {ronda && (
-              <a className="club-button" href="#clubVoteOptions" id="clubFeaturedVote">
-                Ver votación ↓
-              </a>
-            )}
-            {/* `#clubHeroAdmin` del prototipo. Allí cada botón ejecuta la
-                acción; aquí lleva al desplegable que la ejecuta, para no tener
-                dos formularios distintos para lo mismo. */}
-            {esAdmin && (
+            {/* La boleta se muestra justo debajo del resumen, como en el
+                prototipo: no hace falta un botón redundante para llegar a
+                ella. El panel solo existe cuando sí contiene una acción. */}
+            {esAdmin && (abierta || borrador || !ronda) && (
               <div className="club-actions" data-admin-only="panel" id="clubHeroAdmin">
                 {abierta && (
                   <a className="club-button secondary" href="#clubAdminTools" id="clubHeroClose">
