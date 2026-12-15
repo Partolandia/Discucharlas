@@ -29,8 +29,11 @@ const discucharla = z.object({
   podcast: z.string().trim().max(160),
   url: z.union([z.string().trim().url("Ese enlace no parece válido."), z.literal("")]),
   fecha: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal("")]),
-  inicio: z.union([z.string().regex(/^\d{2}:\d{2}$/), z.literal("")]),
-  fin: z.union([z.string().regex(/^\d{2}:\d{2}$/), z.literal("")]),
+  // Postgres devuelve `time` con segundos (`18:30:00`), mientras los
+  // controles HTML envían solo horas y minutos (`18:30`). Ambas formas son
+  // válidas al cambiar el estado desde la ficha.
+  inicio: z.union([z.string().regex(/^\d{2}:\d{2}(?::\d{2})?$/), z.literal("")]),
+  fin: z.union([z.string().regex(/^\d{2}:\d{2}(?::\d{2})?$/), z.literal("")]),
   lugar: z.string().trim().max(200),
   resumen: z.string().trim().max(4000),
   estado: z.enum(["draft", "upcoming", "past", "cancelled"]),
@@ -181,8 +184,8 @@ const actualizacionFicha = z.object({
   podcast: z.string().trim().max(160),
   url: z.union([z.string().trim().url("Ese enlace no parece válido."), z.literal("")]),
   fecha: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal("")]),
-  inicio: z.union([z.string().regex(/^\d{2}:\d{2}$/), z.literal("")]),
-  fin: z.union([z.string().regex(/^\d{2}:\d{2}$/), z.literal("")]),
+  inicio: z.union([z.string().regex(/^\d{2}:\d{2}(?::\d{2})?$/), z.literal("")]),
+  fin: z.union([z.string().regex(/^\d{2}:\d{2}(?::\d{2})?$/), z.literal("")]),
   lugar: z.string().trim().max(200),
   estado: z.enum(["draft", "upcoming", "past", "cancelled"]),
 });
