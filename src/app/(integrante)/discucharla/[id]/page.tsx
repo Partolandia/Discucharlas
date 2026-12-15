@@ -143,8 +143,7 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
             fin: sesion.end_time,
             lugar: sesion.place,
             estado,
-            focusX: sesion.focus_x,
-            focusY: sesion.focus_y,
+            portada: sesion.image_path,
           }}
         />
       )}

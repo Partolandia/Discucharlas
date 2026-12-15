@@ -258,6 +258,82 @@
   margin-top: 14px;
 }
 
+/* Editor emergente de encuadre, igual al diálogo del prototipo. */
+#sesion .thumb-crop-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: color-mix(in srgb, var(--ink) 58%, transparent);
+}
+
+#sesion .thumb-crop-modal {
+  width: min(100%, 380px);
+  max-height: calc(100dvh - 36px);
+  overflow: auto;
+  text-align: left;
+}
+
+#sesion .thumb-crop-modal h2 {
+  margin: 0 0 7px;
+  font: 600 26px/1 var(--serif);
+}
+
+#sesion .thumb-crop-modal > p {
+  margin: 0 0 14px;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+#sesion .thumb-crop-canvas {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+  margin: 0 auto 13px;
+  border-radius: 18px;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, white 25%, transparent);
+  touch-action: none;
+  cursor: grab;
+}
+
+#sesion .thumb-crop-canvas:active {
+  cursor: grabbing;
+}
+
+#sesion .thumb-crop-zoom {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 13px;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+#sesion .thumb-crop-zoom input {
+  width: 100%;
+  accent-color: var(--admin-accent);
+}
+
+#sesion .thumb-crop-modal .admin-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0;
+}
+
+#sesion .thumb-crop-modal .admin-actions button {
+  min-height: 48px;
+  padding: 8px 6px;
+  font-size: 9px;
+  line-height: 1.15;
+}
+
 /*
  * La franja global deja claro que la cuenta tiene permisos especiales. Los
  * controles dentro del contenido se siguen identificando en cyan para que

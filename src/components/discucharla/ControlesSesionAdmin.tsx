@@ -1,10 +1,9 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import {
   actualizarFichaDiscucharla,
   cambiarPortadaDiscucharla,
-  guardarEncuadre,
   quitarPortadaDiscucharla,
   type Resultado,
 } from "@/app/(admin)/admin/acciones";
@@ -19,8 +18,7 @@ type Datos = {
   fin: string | null;
   lugar: string | null;
   estado: "draft" | "upcoming" | "past" | "cancelled";
-  focusX: number;
-  focusY: number;
+  portada: string | null;
 };
 
 const ETIQUETA_ESTADO: Record<Datos["estado"], string> = {
@@ -55,10 +53,6 @@ export function ControlesSesionAdmin({ sesion }: { sesion: Datos }) {
   );
   const [resultadoDatos, guardarDatos, guardandoDatos] = useActionState<Resultado, FormData>(
     actualizarFichaDiscucharla,
-    {},
-  );
-  const [resultadoEncuadre, guardarAjuste, guardandoAjuste] = useActionState<Resultado, FormData>(
-    guardarEncuadre,
     {},
   );
 
@@ -106,43 +100,33 @@ export function ControlesSesionAdmin({ sesion }: { sesion: Datos }) {
               {quitando ? "Quitando…" : "Quitar imagen"}
             </button>
           </form>
-          <button type="button" onClick={() => setAjuste("ficha")}>
+          <button disabled={!sesion.portada} type="button" onClick={() => setAjuste("ficha")}>
             Ajustar imagen en ficha
           </button>
-          <button type="button" onClick={() => setAjuste("miniatura")}>
+          <button disabled={!sesion.portada} type="button" onClick={() => setAjuste("miniatura")}>
             Ajustar miniatura
           </button>
         </div>
         <p className="session-admin-message" role="status">
           {resultadoPortada.error ?? resultadoPortada.exito ?? resultadoQuitar.error ?? resultadoQuitar.exito}
         </p>
-        {ajuste && (
-          <form action={guardarAjuste} className="session-cover-focus">
-            <input name="sesion" type="hidden" value={sesion.id} />
-            <b>{ajuste === "ficha" ? "Encuadre de la imagen en ficha" : "Encuadre de la miniatura"}</b>
-            <p>Elige qué zona de la portada se debe conservar al recortarla.</p>
-            <label>
-              IZQUIERDA ↔ DERECHA
-              <input defaultValue={sesion.focusX} max={100} min={0} name="x" type="range" />
-            </label>
-            <label>
-              ARRIBA ↔ ABAJO
-              <input defaultValue={sesion.focusY} max={100} min={0} name="y" type="range" />
-            </label>
-            <div className="admin-actions">
-              <button disabled={guardandoAjuste} type="submit">
-                {guardandoAjuste ? "Guardando…" : "Guardar encuadre"}
-              </button>
-              <button type="button" onClick={() => setAjuste(null)}>
-                Cancelar
-              </button>
-            </div>
-            <p className="session-admin-message" role="status">
-              {resultadoEncuadre.error ?? resultadoEncuadre.exito}
-            </p>
-          </form>
-        )}
       </section>
+
+      {ajuste && sesion.portada && (
+        <EditorDeEncuadre
+          modo={ajuste}
+          portada={sesion.portada}
+          onCancelar={() => setAjuste(null)}
+          onGuardar={async (archivoRecortado) => {
+            if (!archivo.current) return;
+            const archivos = new DataTransfer();
+            archivos.items.add(archivoRecortado);
+            archivo.current.files = archivos.files;
+            formaPortada.current?.requestSubmit();
+            setAjuste(null);
+          }}
+        />
+      )}
 
       <form action={guardarEstado} className="state-control session-state" data-admin-only="panel" ref={formaEstado}>
         {ocultos(sesion.estado)}
@@ -229,5 +213,168 @@ export function ControlesSesionAdmin({ sesion }: { sesion: Datos }) {
         )}
       </section>
     </>
+  );
+}
+
+/**
+ * Equivalente a los diálogos `detailCropBackdrop` y `thumbCropBackdrop` del
+ * prototipo. El recorte se hace en el navegador para que se vea el resultado
+ * antes de guardar; al confirmar se manda como una nueva portada al servidor.
+ */
+function EditorDeEncuadre({
+  modo,
+  portada,
+  onCancelar,
+  onGuardar,
+}: {
+  modo: "ficha" | "miniatura";
+  portada: string;
+  onCancelar: () => void;
+  onGuardar: (archivo: File) => Promise<void>;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const imagen = useRef<HTMLImageElement | null>(null);
+  const arrastre = useRef<{ x: number; y: number } | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [foco, setFoco] = useState({ x: 0.5, y: 0.5 });
+  const [cargando, setCargando] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+  const ancho = modo === "ficha" ? 220 : 220;
+  const alto = modo === "ficha" ? 270 : 220;
+
+  const dibujar = () => {
+    const source = imagen.current;
+    const destino = canvas.current;
+    if (!source || !destino || !source.naturalWidth) return;
+
+    const ratio = destino.width / destino.height;
+    const relacion = source.naturalWidth / source.naturalHeight;
+    let corteAncho: number;
+    let corteAlto: number;
+    if (relacion > ratio) {
+      corteAlto = source.naturalHeight / zoom;
+      corteAncho = corteAlto * ratio;
+    } else {
+      corteAncho = source.naturalWidth / zoom;
+      corteAlto = corteAncho / ratio;
+    }
+
+    const maxX = Math.max(0, source.naturalWidth - corteAncho);
+    const maxY = Math.max(0, source.naturalHeight - corteAlto);
+    const contexto = destino.getContext("2d");
+    if (!contexto) return;
+    contexto.clearRect(0, 0, destino.width, destino.height);
+    contexto.drawImage(
+      source,
+      maxX * foco.x,
+      maxY * foco.y,
+      corteAncho,
+      corteAlto,
+      0,
+      0,
+      destino.width,
+      destino.height,
+    );
+  };
+
+  useEffect(() => {
+    const source = new Image();
+    source.crossOrigin = "anonymous";
+    source.onload = () => {
+      imagen.current = source;
+      setCargando(false);
+    };
+    source.src = portada;
+  }, [portada]);
+
+  useEffect(() => {
+    if (!cargando) dibujar();
+  // `dibujar` consulta refs y el estado actual; redibujar es el efecto esperado
+  // al mover, hacer zoom o terminar de cargar la imagen.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cargando, foco, zoom]);
+
+  function mover(event: React.PointerEvent<HTMLCanvasElement>) {
+    if (!arrastre.current) return;
+    const rectangulo = event.currentTarget.getBoundingClientRect();
+    const dx = event.clientX - arrastre.current.x;
+    const dy = event.clientY - arrastre.current.y;
+    arrastre.current = { x: event.clientX, y: event.clientY };
+    setFoco((actual) => ({
+      x: Math.max(0, Math.min(1, actual.x - dx / rectangulo.width)),
+      y: Math.max(0, Math.min(1, actual.y - dy / rectangulo.height)),
+    }));
+  }
+
+  async function guardar() {
+    const destino = canvas.current;
+    if (!destino || guardando) return;
+    setGuardando(true);
+    try {
+      const blob = await new Promise<Blob | null>((resolver) => destino.toBlob(resolver, "image/jpeg", 0.9));
+      if (blob) {
+        await onGuardar(
+          new File([blob], `portada-${modo}.jpg`, {
+            type: "image/jpeg",
+          }),
+        );
+      }
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <div className="thumb-crop-backdrop" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+      <section className="thumb-crop-modal" data-admin-only="panel">
+        <span className="mini-kicker">{modo === "ficha" ? "IMAGEN EN FICHA" : "MINIATURA"}</span>
+        <h2 id="cropTitle">Ajusta el encuadre</h2>
+        <p>
+          {modo === "ficha"
+            ? "Este ajuste solo cambia cómo se ve la imagen dentro de la ficha de Discucharla."
+            : "Este ajuste cambia la miniatura que se ve en Inicio y en el historial."}
+        </p>
+        <canvas
+          aria-label="Vista previa del recorte"
+          className="thumb-crop-canvas"
+          height={alto}
+          ref={canvas}
+          width={ancho}
+          onPointerDown={(event) => {
+            arrastre.current = { x: event.clientX, y: event.clientY };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={mover}
+          onPointerUp={() => {
+            arrastre.current = null;
+          }}
+        />
+        <label className="thumb-crop-zoom">
+          ZOOM
+          <input
+            max={2.5}
+            min={1}
+            step={0.05}
+            type="range"
+            value={zoom}
+            onChange={(event) => setZoom(Number(event.target.value))}
+          />
+        </label>
+        <div className="admin-actions">
+          <button type="button" onClick={() => {
+            setFoco({ x: 0.5, y: 0.5 });
+            setZoom(1);
+          }}>
+            Centrar
+          </button>
+          <button type="button" onClick={onCancelar}>
+            Cancelar
+          </button>
+          <button disabled={cargando || guardando} type="button" onClick={guardar}>
+            {guardando ? "Guardando…" : "Guardar encuadre"}
+          </button>
+        </div>
+      </section>
+    </div>
   );
 }
