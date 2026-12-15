@@ -8,8 +8,13 @@ export const metadata = { title: "Votación" };
  * Pantalla `#voto` del prototipo: la misma votación de `/propuestas`, a pantalla
  * completa. Comparte componente para que las dos no se separen nunca.
  */
-export default async function Votar() {
+export default async function Votar({
+  searchParams,
+}: {
+  searchParams: Promise<{ ronda?: string }>;
+}) {
   const perfil = await exigirIntegrante();
+  const { ronda } = await searchParams;
 
   return (
     <section className="page vote-screen-editorial active" id="voto">
@@ -17,7 +22,7 @@ export default async function Votar() {
         ‹ Volver a propuestas
       </Link>
 
-      <BloqueVotacion usuario={perfil.id} esAdmin={esAdministradora(perfil)} />
+      <BloqueVotacion usuario={perfil.id} esAdmin={esAdministradora(perfil)} rondaId={ronda} />
     </section>
   );
 }

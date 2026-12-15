@@ -30,6 +30,18 @@ export const rondaVigente = cache(async function rondaVigente() {
 });
 
 /**
+ * La ficha de una ronda cerrada se abre desde el historial con su identificador.
+ * La consulta conserva la misma forma que `rondaVigente`, pero no sustituye la
+ * ronda abierta por otra: el resultado que se eligió en el historial debe ser
+ * el que se vea en la boleta.
+ */
+const rondaPorId = cache(async function rondaPorId(id: string) {
+  const supabase = await crearClienteServidor();
+  const { data } = await supabase.from("voting_rounds").select("*").eq("id", id).maybeSingle();
+  return data;
+});
+
+/**
  * `#clubInlineVote` del prototipo v2: la votación completa vive dentro de la
  * pantalla de Propuestas, no en una ruta aparte. Trae la boleta, el resultado y
  * —para administración— el desplegable con las herramientas de la ronda.
@@ -40,13 +52,15 @@ export const rondaVigente = cache(async function rondaVigente() {
 export async function BloqueVotacion({
   usuario,
   esAdmin,
+  rondaId,
 }: {
   usuario: string;
   esAdmin: boolean;
+  rondaId?: string;
 }) {
   const supabase = await crearClienteServidor();
 
-  const ronda = await rondaVigente();
+  const ronda = rondaId ? await rondaPorId(rondaId) : await rondaVigente();
   const abierta = ronda?.status === "open";
   const borrador = ronda?.status === "draft";
 

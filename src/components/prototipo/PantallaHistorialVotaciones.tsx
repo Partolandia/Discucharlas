@@ -35,6 +35,12 @@ export function PantallaHistorialVotaciones({ rondas }: { rondas: RondaCerrada[]
               <p>
                 <b>Episodio elegido:</b> {r.ganador}
               </p>
+              <button
+                className="club-button"
+                onClick={() => router.push(`/propuestas/votar?ronda=${encodeURIComponent(r.id)}`)}
+              >
+                Ver resultados →
+              </button>
             </article>
           ))
         )}

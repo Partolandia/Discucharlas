@@ -63,6 +63,15 @@ export function PantallaPropuestasLista({
         </button>
       </div>
 
+      <button
+        className="club-back"
+        id="clubLibraryRefresh"
+        type="button"
+        onClick={() => router.refresh()}
+      >
+        Actualizar propuestas
+      </button>
+
       <div id="clubProposalList">
         {propuestas.length === 0 ? (
           <div className="club-panel club-muted">
