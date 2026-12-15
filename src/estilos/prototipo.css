@@ -68,15 +68,31 @@
   grid-template-rows: 62px auto minmax(0, 1fr) 62px !important;
 }
 
-/*
- * La administración se reconoce por sus controles y paneles cyan, así que el
- * distintivo que el prototipo pone en la cabecera de cada página administrativa
- * sobra: repite el mismo mensaje y ocupa espacio de contenido.
- */
-.disc-admin-view [data-admin-page="true"]::before {
-  content: none !important;
+.disc-admin-view .phone {
+  grid-template-rows: 62px auto auto minmax(0, 1fr) 62px !important;
 }
 
+.disc-admin-view .phone > .cloud-sync-bar {
+  grid-row: 2 !important;
+}
+
+.disc-admin-view .phone > .disc-admin-banner {
+  grid-row: 3 !important;
+}
+
+.disc-admin-view .phone > .page {
+  grid-row: 4 !important;
+}
+
+.disc-admin-view .phone > .nav {
+  grid-row: 5 !important;
+}
+
+/*
+ * La franja global deja claro que la cuenta tiene permisos especiales. Los
+ * controles dentro del contenido se siguen identificando en cyan para que
+ * también sea evidente qué acciones ven únicamente las administradoras.
+ */
 /*
  * En los paneles sueltos sí hace falta, porque viven entre contenido que ve
  * todo el club y hay que poder distinguir de un vistazo qué parte es tuya por
