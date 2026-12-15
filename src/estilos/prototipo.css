@@ -60,32 +60,46 @@
 }
 
 /*
- * La barra “Sesiones del club” del prototipo vive debajo del encabezado y
- * refresca los datos de la ruta actual. Por eso el cascarón reserva una fila
- * propia para ella, antes del contenido desplazable.
+ * La actualización de sesiones vive como apartado propio dentro de Club, no
+ * como franja global. El cascarón mantiene solo encabezado, contenido y menú.
  */
 .phone {
-  grid-template-rows: 62px auto minmax(0, 1fr) 62px !important;
+  grid-template-rows: 62px minmax(0, 1fr) 62px !important;
 }
 
-.disc-admin-view .phone {
-  grid-template-rows: 62px auto auto minmax(0, 1fr) 62px !important;
-}
-
-.disc-admin-view .phone > .cloud-sync-bar {
+.phone > .page {
   grid-row: 2 !important;
 }
 
-.disc-admin-view .phone > .disc-admin-banner {
+.phone > .nav {
   grid-row: 3 !important;
 }
 
+.disc-admin-view .phone {
+  grid-template-rows: 62px auto minmax(0, 1fr) 62px !important;
+}
+
+.disc-admin-view .phone > .disc-admin-banner {
+  grid-row: 2 !important;
+}
+
 .disc-admin-view .phone > .page {
-  grid-row: 4 !important;
+  grid-row: 3 !important;
 }
 
 .disc-admin-view .phone > .nav {
-  grid-row: 5 !important;
+  grid-row: 4 !important;
+}
+
+#club .club-sessions-refresh {
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#club .club-sessions-refresh .cloud-sync-bar {
+  padding: 11px 12px;
 }
 
 /*

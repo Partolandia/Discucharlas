@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { IMAGENES } from "@/lib/prototipo";
+import { BarraSesiones } from "@/components/prototipo/BarraSesiones";
 
 export type IntegranteFila = {
   id: string;
@@ -50,6 +51,10 @@ export function PantallaClub({
           />
         </div>
       </header>
+
+      <section className="club-sessions-refresh" aria-label="Sesiones del club">
+        <BarraSesiones />
+      </section>
 
       <div className="club-list-head">
         <span>QUIÉNES SOMOS</span>
