@@ -46,6 +46,7 @@ const RUTAS: Array<[string, Pantalla]> = [
   ["/propuestas", { id: "votacion", seccion: "propuestas", pestana: "propuestas", titulo: "Propuestas y votaciones" }],
   ["/comunidad/nueva", { id: "nueva-conversacion", seccion: "comunidad", pestana: null, titulo: "Nueva conversación" }],
   ["/comunidad", { id: "comunidad", seccion: "comunidad", pestana: "comunidad", titulo: "Comunidad" }],
+  ["/ajustes", { id: "ajustes", seccion: "", pestana: null, titulo: "Ajustes" }],
   ["/perfil", { id: "perfil", seccion: "club", pestana: "club", titulo: "Perfil" }],
   ["/club/proponer", { id: "solicitar-invitacion", seccion: "club", pestana: "club", titulo: "Solicitar integrante" }],
   ["/club", { id: "club", seccion: "club", pestana: "club", titulo: "Club" }],

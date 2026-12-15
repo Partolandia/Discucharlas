@@ -5,6 +5,7 @@ import { z } from "zod";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { exigirIntegrante } from "@/lib/sesion";
 import { guardarImagen, borrarImagen } from "@/lib/imagenes";
+import { urlDelSitio } from "@/lib/entorno";
 
 export type Resultado = { error?: string; exito?: string };
 
@@ -117,4 +118,62 @@ export async function guardarFotoDePerfil(
   revalidatePath("/perfil");
   revalidatePath("/club");
   return { exito: quitar ? "Foto quitada." : "Foto actualizada." };
+}
+
+/** Guarda solamente la preferencia del interruptor de Ajustes. */
+export async function cambiarAvisos(
+  _previo: Resultado,
+  datos: FormData
+): Promise<Resultado> {
+  const perfil = await exigirIntegrante();
+  const recibir = datos.get("avisos") === "si";
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ email_notifications: recibir })
+    .eq("id", perfil.id);
+
+  if (error) return { error: "No se pudo actualizar la preferencia." };
+  revalidatePath("/ajustes");
+  revalidatePath("/perfil");
+  return { exito: recibir ? "Recibirás avisos por correo." : "Dejaste de recibir avisos por correo." };
+}
+
+/**
+ * Envía a la propia integrante el enlace de Supabase para elegir contraseña.
+ * No confirma el resultado del proveedor de correo para no filtrar información
+ * sobre cuentas del club.
+ */
+export async function pedirCambioDeContrasena(
+  _previo: Resultado,
+  _datos: FormData
+): Promise<Resultado> {
+  void _previo;
+  void _datos;
+  const perfil = await exigirIntegrante();
+  const supabase = await crearClienteServidor();
+  await supabase.auth.resetPasswordForEmail(perfil.email, {
+    redirectTo: `${urlDelSitio()}/auth/callback?siguiente=/entrar/nueva-contrasena`,
+  });
+  return { exito: "Si el correo está disponible, recibirás un enlace para elegir tu contraseña." };
+}
+
+/**
+ * Cierra la cuenta de forma recuperable: la suspende y cierra sesión. La
+ * función de base garantiza que nunca desaparezca la última administradora.
+ */
+export async function cerrarCuenta(
+  _previo: Resultado,
+  _datos: FormData
+): Promise<Resultado> {
+  void _previo;
+  void _datos;
+  const perfil = await exigirIntegrante();
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.rpc("suspend_own_account");
+  if (error) return { error: error.message.replace(/^.*?:\s*/, "") || "No se pudo cerrar tu cuenta." };
+
+  await supabase.auth.signOut();
+  revalidatePath("/", "layout");
+  return { exito: `La cuenta de ${perfil.first_name} quedó cerrada. Administración puede reactivarla.` };
 }

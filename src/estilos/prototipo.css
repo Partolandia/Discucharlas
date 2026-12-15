@@ -399,3 +399,90 @@
   font: 600 16px/1.15 var(--serif) !important;
   letter-spacing: 0.045em !important;
 }
+
+/*
+ * Ajustes replica las cinco filas del prototipo. Los avisos de una acción se
+ * colocan debajo de su propia fila, sin desplazar el control de al lado.
+ */
+#ajustes .settings-list {
+  border-top: 1px solid var(--line);
+}
+
+#ajustes .setting-row {
+  position: relative;
+  min-height: 58px;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--aub);
+}
+
+#ajustes .setting-row > span:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+#ajustes .setting-row b {
+  color: var(--aub);
+}
+
+#ajustes .settings-link-row {
+  cursor: pointer;
+}
+
+#ajustes .settings-chevron {
+  border: 0;
+  padding: 8px 4px;
+  background: transparent;
+  color: var(--aub);
+  font: 600 24px/1 var(--serif);
+  cursor: pointer;
+}
+
+#ajustes .switch {
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+#ajustes .settings-message {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 6px 0 1px;
+  color: var(--olive-strong);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+#ajustes .settings-message.error {
+  color: var(--coral);
+}
+
+#ajustes .settings-close-row {
+  flex-wrap: wrap;
+}
+
+#ajustes .settings-close-confirm {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 8px;
+  border: 1px solid var(--admin-accent);
+  border-radius: 10px;
+  background: var(--admin-tint);
+}
+
+#ajustes .settings-close-confirm small {
+  flex-basis: 100%;
+  color: var(--admin-accent-dark);
+}
+
+#ajustes .settings-close-confirm button {
+  border: 1px solid var(--admin-accent);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: white;
+  color: var(--admin-accent-dark);
+  font-size: 9px;
+  font-weight: 700;
+}

@@ -97,13 +97,13 @@ export function Cascaron({
   useEffect(() => {
     for (const p of PESTANAS) router.prefetch(p.ruta);
     router.prefetch("/avisos");
-    router.prefetch("/perfil");
+    router.prefetch("/ajustes");
     if (esAdmin) router.prefetch("/admin");
   }, [router, esAdmin]);
 
   /*
    * El prototipo resalta el icono de la herramienta abierta con fondo morado y
-   * `aria-current`. Su pantalla `ajustes` es aquí `/perfil`.
+   * `aria-current`.
    */
   const herramienta = (id: string) => ({
     className: destino.id === id ? "icon is-current-tool" : "icon",
@@ -135,8 +135,8 @@ export function Cascaron({
             </button>
             <button
               aria-label="Ajustes"
-              {...herramienta("perfil")}
-              onClick={() => ir("/perfil")}
+              {...herramienta("ajustes")}
+              onClick={() => ir("/ajustes")}
             >
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="3" />
