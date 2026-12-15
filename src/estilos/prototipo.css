@@ -60,17 +60,32 @@
 }
 
 /*
- * El prototipo reserva cuatro filas en `.phone` porque intercala la barra de
- * sincronización de Netlify. Aquí no existe (cada navegación ya trae las
- * sesiones del servidor), así que la cuarta fila solo hace falta cuando se
- * muestra la ceja de administración.
+ * La barra “Sesiones del club” del prototipo vive debajo del encabezado y
+ * refresca los datos de la ruta actual. Por eso el cascarón reserva una fila
+ * propia para ella, antes del contenido desplazable.
  */
 .phone {
-  grid-template-rows: 62px minmax(0, 1fr) 62px !important;
+  grid-template-rows: 62px auto minmax(0, 1fr) 62px !important;
 }
 
 .disc-admin-view .phone {
-  grid-template-rows: 62px auto minmax(0, 1fr) 62px !important;
+  grid-template-rows: 62px auto auto minmax(0, 1fr) 62px !important;
+}
+
+.disc-admin-view .phone > .cloud-sync-bar {
+  grid-row: 2 !important;
+}
+
+.disc-admin-view .phone > .disc-admin-banner {
+  grid-row: 3 !important;
+}
+
+.disc-admin-view .phone > .page {
+  grid-row: 4 !important;
+}
+
+.disc-admin-view .phone > .nav {
+  grid-row: 5 !important;
 }
 
 /*

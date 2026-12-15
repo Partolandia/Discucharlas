@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { pantallaDe, PESTANAS, IMAGENES, type Pantalla } from "@/lib/prototipo";
+import { BarraSesiones } from "@/components/prototipo/BarraSesiones";
 
 /**
  * El marco del prototipo v2: .stage > .phone > .top + pantalla + .nav
@@ -154,6 +155,8 @@ export function Cascaron({
             )}
           </div>
         </header>
+
+        <BarraSesiones />
 
         {esAdmin && (
           <div
