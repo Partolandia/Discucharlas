@@ -356,13 +356,29 @@
 
 /*
  * El libro de la Guía quedaba con una franja amarilla asomando arriba y las
- * hojas cortadas abajo. La imagen es mucho más ancha que su hueco, así que el
- * recorte solo pasa de lado a lado y mover el eje vertical no hace nada: hay
- * que acercarse un poco y bajar el centro para que entre el libro completo.
+ * hojas cortadas abajo, así que hay que bajar el centro del recorte. Con
+ * `transform` la imagen se salía de su columna —`.feature` recorta hasta su
+ * propio borde, no hasta la celda— y la Guía se veía más ancha que Historial.
+ * Ahora el acercamiento se recorta contra `.feature-art`, así que las dos
+ * ocupan exactamente el mismo ancho visible.
  */
+.feature-art {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.feature-art img {
+  display: block;
+  width: 100% !important;
+  height: 100%;
+  object-fit: cover;
+}
+
 .feature-guia-art {
-  transform: scale(1.3);
-  transform-origin: 50% 78%;
+  transform: scale(1.45);
+  transform-origin: 46% 92%;
 }
 
 /*
@@ -839,4 +855,68 @@
 .password-visibility:focus-visible {
   outline: 2px solid var(--admin-accent);
   outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------------ *
+ * Inicio: respiro del hero, legibilidad y tarjetas más compactas.
+ * ------------------------------------------------------------------------ */
+
+/*
+ * El título llegaba casi a tocar la foto. La columna de texto termina antes
+ * para que siempre quede aire entre la última letra y el recorte.
+ */
+#inicio .hero-content {
+  width: 61% !important;
+  padding-right: 8px;
+}
+
+/*
+ * Fecha y lugar van sobre el mismo morado del hero: a 9.5px y en lavanda
+ * apagada se perdían. Mismo tono, más brillante y con algo más de cuerpo.
+ */
+#inicio .hero .meta {
+  color: rgb(250, 245, 252);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+/* La ficha repite el caso: texto lavanda sobre la foto oscura. */
+.session-hero-copy .detail-meta {
+  color: rgb(250, 245, 252);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/*
+ * El estado de la votación estiraba la tarjeta de Propuestas y dejaba a
+ * Historial con un hueco debajo. Con la franja más baja las dos empatan.
+ */
+#inicio #archiveMemoryStrip #homeVotingState {
+  min-height: 28px;
+  padding: 6px 10px;
+  font-size: 10px;
+}
+
+/* Los títulos de las dos tarjetas grandes van en negritas. */
+#inicio .feature h2 {
+  font-weight: 700;
+}
+
+/* Y el de la sección de Comunidad, igual. */
+#inicio .community-preview .section-head h2 {
+  font-weight: 700;
+}
+
+/*
+ * Comunidad ocupaba demasiado alto: el conteo de respuestas se pega al título
+ * de cada conversación y las fichas pierden relleno sobrante.
+ */
+#inicio .community-preview .social-home-post {
+  margin: 6px 0;
+  padding: 9px 11px;
+}
+
+#inicio .community-preview .social-home-post span {
+  margin-top: 1px;
+  font-size: 10.5px;
 }

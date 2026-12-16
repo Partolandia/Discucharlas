@@ -177,8 +177,10 @@ export function PantallaInicio({
           <h2>Historial de Discucharlas</h2>
           <span>Explorar sesiones anteriores</span>
         </span>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="Recuerdos del club" src={IMAGENES.historial} />
+        <span className="feature-art">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img alt="Recuerdos del club" src={IMAGENES.historial} />
+        </span>
       </button>
 
       <button className="feature" onClick={() => router.push("/guia")}>
@@ -186,8 +188,10 @@ export function PantallaInicio({
           <h2>Guía del club</h2>
           <span>Conocer cómo funciona</span>
         </span>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="Libro abierto" className="feature-guia-art" src={IMAGENES.guia} />
+        <span className="feature-art">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img alt="Libro abierto" className="feature-guia-art" src={IMAGENES.guia} />
+        </span>
       </button>
 
       <section className="community-preview">
