@@ -7,6 +7,7 @@ import {
   type Resultado,
 } from "@/app/(integrante)/discucharla/acciones";
 import { CATEGORIAS_APORTE } from "@/lib/dominio";
+import { IconoAporte } from "@/components/discucharla/IconoAporte";
 
 /** Categorías con cuadrícula propia; "otro" vive en el campo de detalle. */
 const CUADRICULA = CATEGORIAS_APORTE.filter((c) => c.valor !== "otro");
@@ -49,11 +50,16 @@ export function Aportes({
                 aria-pressed={elegida}
                 className={`poll-choice${elegida ? " on" : ""}`}
               >
-                <strong>{c.texto}</strong>
+                <IconoAporte categoria={c.valor} />
+                <span className="bring-texto">
+                  <strong>{c.texto}</strong>
+                  <small className="voters">
+                    {lista.length ? lista.join(", ") : "Nadie todavía"}
+                  </small>
+                </span>
                 <b className="poll-count">
                   {lista.length} {lista.length === 1 ? "voto" : "votos"}
                 </b>
-                <small className="voters">{lista.length ? lista.join(", ") : "Nadie todavía"}</small>
               </button>
             );
           })}

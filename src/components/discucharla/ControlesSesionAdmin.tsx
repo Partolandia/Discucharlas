@@ -4,10 +4,10 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import {
   actualizarFichaDiscucharla,
   cambiarPortadaDiscucharla,
-  quitarPortadaDiscucharla,
   restaurarPortadaDiscucharla,
   type Resultado,
 } from "@/app/(admin)/admin/acciones";
+import { guardarResumen } from "@/app/(integrante)/discucharla/acciones";
 
 type Datos = {
   id: string;
@@ -20,34 +20,29 @@ type Datos = {
   lugar: string | null;
   estado: "draft" | "upcoming" | "past" | "cancelled";
   portada: string | null;
-  /** Hay una versión anterior a la que volver. */
+  resumen: string | null;
+  /** Hay una versión anterior de la portada a la que volver. */
   puedeRestaurarPortada: boolean;
 };
 
-const ETIQUETA_ESTADO: Record<Datos["estado"], string> = {
-  draft: "Borrador",
-  upcoming: "Próxima",
-  past: "Realizada",
-  cancelled: "Cancelada",
-};
-
 /**
- * Controles que el prototipo muestra dentro de la ficha. Solo llegan a esta
- * rama del árbol si la página ya verificó que la cuenta es administradora; las
+ * Todo lo que solo puede tocar administración dentro de la ficha, en un único
+ * desplegable. Antes eran tres paneles sueltos entre el contenido del club y
+ * ocupaban media pantalla incluso sin usarse.
+ *
+ * Esta rama del árbol solo se monta si la página ya verificó el permiso; las
  * acciones del servidor vuelven a comprobarlo antes de escribir.
  */
 export function ControlesSesionAdmin({ sesion }: { sesion: Datos }) {
   const archivo = useRef<HTMLInputElement>(null);
   const formaPortada = useRef<HTMLFormElement>(null);
+  const recorte = useRef<HTMLInputElement>(null);
   const formaEstado = useRef<HTMLFormElement>(null);
   const [editorAbierto, setEditorAbierto] = useState(false);
+  const [editandoResumen, setEditandoResumen] = useState(false);
   const [ajuste, setAjuste] = useState<"ficha" | "miniatura" | null>(null);
   const [resultadoPortada, cambiarPortada, subiendo] = useActionState<Resultado, FormData>(
     cambiarPortadaDiscucharla,
-    {},
-  );
-  const [resultadoQuitar, quitarPortada, quitando] = useActionState<Resultado, FormData>(
-    quitarPortadaDiscucharla,
     {},
   );
   const [resultadoRestaurar, restaurarPortada, restaurando] = useActionState<Resultado, FormData>(
@@ -62,6 +57,14 @@ export function ControlesSesionAdmin({ sesion }: { sesion: Datos }) {
     actualizarFichaDiscucharla,
     {},
   );
+  const [resultadoResumen, guardarTextoResumen, guardandoResumen] = useActionState<
+    Resultado,
+    FormData
+  >(async (previo, datos) => {
+    const hecho = await guardarResumen(previo, datos);
+    if (hecho.exito) setEditandoResumen(false);
+    return hecho;
+  }, {});
 
   const ocultos = (estado: Datos["estado"]) => (
     <>
@@ -77,62 +80,218 @@ export function ControlesSesionAdmin({ sesion }: { sesion: Datos }) {
     </>
   );
 
+  const avisoPortada =
+    resultadoPortada.error ??
+    resultadoPortada.exito ??
+    resultadoRestaurar.error ??
+    resultadoRestaurar.exito;
+
   return (
     <>
-      <section className="session-cover-admin" data-admin-only="panel" id="sessionCoverAdmin">
-        <div className="session-cover-admin-copy">
-          <span className="mini-kicker">PORTADA DE LA SESIÓN</span>
-          <b>Imagen de la Discucharla</b>
-          <small>Solo administración puede modificarla.</small>
-        </div>
-        <div className="session-cover-admin-actions">
-          <form action={cambiarPortada} ref={formaPortada}>
-            <input name="sesion" type="hidden" value={sesion.id} />
-            <input
-              accept="image/jpeg,image/png,image/webp,image/avif"
-              hidden
-              id="sessionCoverEditInput"
-              name="portada"
-              ref={archivo}
-              type="file"
-              onChange={() => formaPortada.current?.requestSubmit()}
-            />
-            <label className="session-admin-button" htmlFor="sessionCoverEditInput">
-              {subiendo ? "Cambiando…" : "Cambiar imagen"}
-            </label>
-          </form>
-          <form action={quitarPortada}>
-            <input name="sesion" type="hidden" value={sesion.id} />
-            <button disabled={quitando} type="submit">
-              {quitando ? "Quitando…" : "Quitar imagen"}
-            </button>
-          </form>
-          <button disabled={!sesion.portada} type="button" onClick={() => setAjuste("ficha")}>
-            Ajustar imagen en ficha
-          </button>
-          <button disabled={!sesion.portada} type="button" onClick={() => setAjuste("miniatura")}>
-            Ajustar miniatura
-          </button>
-          <form action={restaurarPortada}>
-            <input name="sesion" type="hidden" value={sesion.id} />
-            <button
-              className="session-cover-restore"
-              disabled={!sesion.puedeRestaurarPortada || restaurando}
-              type="submit"
-            >
-              {restaurando ? "Restableciendo…" : "Restablecer imagen"}
-            </button>
-          </form>
-        </div>
-        <p className="session-admin-message" role="status">
-          {resultadoPortada.error ??
-            resultadoPortada.exito ??
-            resultadoQuitar.error ??
-            resultadoQuitar.exito ??
-            resultadoRestaurar.error ??
-            resultadoRestaurar.exito}
+      <details className="session-admin-tools" id="sessionAdminTools">
+        <summary>Administrar contenido</summary>
+
+        <p className="session-admin-intro">
+          Esta sección solo es visible por un administrador.
         </p>
-      </section>
+
+        <section className="session-admin-group">
+          <span className="mini-kicker">PORTADA DE LA SESIÓN</span>
+          <div className="session-admin-buttons">
+            <form action={cambiarPortada} ref={formaPortada}>
+              <input name="sesion" type="hidden" value={sesion.id} />
+              {/* El recorte reusa esta acción, pero no cambia la imagen base. */}
+              <input name="recorte" ref={recorte} type="hidden" value="" />
+              <input
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                hidden
+                id="sessionCoverEditInput"
+                name="portada"
+                ref={archivo}
+                type="file"
+                onChange={() => {
+                  if (recorte.current) recorte.current.value = "";
+                  formaPortada.current?.requestSubmit();
+                }}
+              />
+              <label className="session-admin-button" htmlFor="sessionCoverEditInput">
+                {subiendo ? "Cambiando…" : "Cambiar imagen"}
+              </label>
+            </form>
+            <button
+              className="session-admin-button"
+              disabled={!sesion.portada}
+              type="button"
+              onClick={() => setAjuste("ficha")}
+            >
+              Ajustar imagen principal
+            </button>
+            <button
+              className="session-admin-button"
+              disabled={!sesion.portada}
+              type="button"
+              onClick={() => setAjuste("miniatura")}
+            >
+              Ajustar miniatura
+            </button>
+            <form action={restaurarPortada}>
+              <input name="sesion" type="hidden" value={sesion.id} />
+              <button
+                className="session-admin-button secundario"
+                disabled={!sesion.puedeRestaurarPortada || restaurando}
+                type="submit"
+              >
+                {restaurando ? "Restableciendo…" : "Restablecer"}
+              </button>
+            </form>
+          </div>
+          {avisoPortada && (
+            <p className="session-admin-message" role="status">
+              {avisoPortada}
+            </p>
+          )}
+        </section>
+
+        <form
+          action={guardarEstado}
+          className="session-admin-group session-admin-row"
+          ref={formaEstado}
+        >
+          {ocultos(sesion.estado)}
+          <span className="mini-kicker">ESTADO DE LA SESIÓN</span>
+          <select
+            className="form-input"
+            defaultValue={sesion.estado}
+            name="estadoVisible"
+            disabled={cambiandoEstado}
+            onChange={(event) => {
+              const hidden = formaEstado.current?.querySelector<HTMLInputElement>(
+                'input[name="estado"]',
+              );
+              if (hidden) hidden.value = event.target.value;
+              formaEstado.current?.requestSubmit();
+            }}
+          >
+            <option value="draft">Borrador</option>
+            <option value="upcoming">Próxima</option>
+            <option value="past">Realizada</option>
+            <option value="cancelled">Cancelada</option>
+          </select>
+          {(resultadoEstado.error ?? resultadoEstado.exito) && (
+            <p className="session-admin-message" role="status">
+              {resultadoEstado.error ?? resultadoEstado.exito}
+            </p>
+          )}
+        </form>
+
+        <section className="session-admin-group session-admin-row">
+          <span className="mini-kicker">DATOS DE LA SESIÓN</span>
+          <button
+            aria-pressed={editorAbierto}
+            className={`session-admin-button${editorAbierto ? " activo" : ""}`}
+            type="button"
+            onClick={() => setEditorAbierto((abierto) => !abierto)}
+          >
+            Editar datos
+          </button>
+
+          {editorAbierto && (
+            <form action={guardarDatos} className="session-details-editor">
+              <input name="sesion" type="hidden" value={sesion.id} />
+              <input name="estado" type="hidden" value={sesion.estado} />
+              <div className="session-details-grid">
+                <label>
+                  TÍTULO
+                  <input defaultValue={sesion.titulo} name="episodio" required />
+                </label>
+                <label>
+                  PODCAST
+                  <input defaultValue={sesion.podcast ?? ""} name="podcast" />
+                </label>
+                <label>
+                  ENLACE
+                  <input defaultValue={sesion.url ?? ""} name="url" type="url" />
+                </label>
+                <label>
+                  FECHA
+                  <input defaultValue={sesion.fecha ?? ""} name="fecha" type="date" />
+                </label>
+                <label>
+                  INICIO
+                  <input defaultValue={sesion.inicio ?? ""} name="inicio" type="time" />
+                </label>
+                <label>
+                  FIN
+                  <input defaultValue={sesion.fin ?? ""} name="fin" type="time" />
+                </label>
+                <label>
+                  LUGAR
+                  <input defaultValue={sesion.lugar ?? ""} name="lugar" />
+                </label>
+              </div>
+              <div className="session-admin-buttons">
+                <button className="session-admin-button" disabled={guardandoDatos} type="submit">
+                  {guardandoDatos ? "Guardando…" : "Guardar cambios"}
+                </button>
+                <button
+                  className="session-admin-button secundario"
+                  type="button"
+                  onClick={() => setEditorAbierto(false)}
+                >
+                  Cancelar
+                </button>
+              </div>
+              {(resultadoDatos.error ?? resultadoDatos.exito) && (
+                <p className="session-admin-message" role="status">
+                  {resultadoDatos.error ?? resultadoDatos.exito}
+                </p>
+              )}
+            </form>
+          )}
+        </section>
+
+        <section className="session-admin-group">
+          <span className="mini-kicker">RESUMEN</span>
+          {editandoResumen ? (
+            <form action={guardarTextoResumen}>
+              <input name="sesion" type="hidden" value={sesion.id} />
+              <textarea
+                className="session-admin-summary-input"
+                defaultValue={sesion.resumen ?? ""}
+                maxLength={5000}
+                name="texto"
+                placeholder="¿De qué trata este episodio?"
+                rows={5}
+              />
+              <div className="session-admin-buttons">
+                <button className="session-admin-button" disabled={guardandoResumen} type="submit">
+                  {guardandoResumen ? "Guardando…" : "Guardar"}
+                </button>
+                <button
+                  className="session-admin-button secundario"
+                  type="button"
+                  onClick={() => setEditandoResumen(false)}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          ) : (
+            <button
+              className="session-admin-summary"
+              type="button"
+              onClick={() => setEditandoResumen(true)}
+            >
+              {sesion.resumen ?? "Todavía no hay resumen. Toca aquí para escribirlo."}
+            </button>
+          )}
+          {(resultadoResumen.error ?? resultadoResumen.exito) && (
+            <p className="session-admin-message" role="status">
+              {resultadoResumen.error ?? resultadoResumen.exito}
+            </p>
+          )}
+        </section>
+      </details>
 
       {ajuste && sesion.portada && (
         <EditorDeEncuadre
@@ -144,96 +303,12 @@ export function ControlesSesionAdmin({ sesion }: { sesion: Datos }) {
             const archivos = new DataTransfer();
             archivos.items.add(archivoRecortado);
             archivo.current.files = archivos.files;
+            if (recorte.current) recorte.current.value = "1";
             formaPortada.current?.requestSubmit();
             setAjuste(null);
           }}
         />
       )}
-
-      <form action={guardarEstado} className="state-control session-state" data-admin-only="panel" ref={formaEstado}>
-        {ocultos(sesion.estado)}
-        <b>Estado: {ETIQUETA_ESTADO[sesion.estado]}</b>
-        <select
-          className="form-input"
-          defaultValue={sesion.estado}
-          name="estadoVisible"
-          disabled={cambiandoEstado}
-          onChange={(event) => {
-            const hidden = formaEstado.current?.querySelector<HTMLInputElement>('input[name="estado"]');
-            if (hidden) hidden.value = event.target.value;
-            formaEstado.current?.requestSubmit();
-          }}
-        >
-          <option value="draft">Borrador</option>
-          <option value="upcoming">Próxima</option>
-          <option value="past">Realizada</option>
-          <option value="cancelled">Cancelada</option>
-        </select>
-        <p className="session-admin-message" role="status">
-          {resultadoEstado.error ?? resultadoEstado.exito}
-        </p>
-      </form>
-
-      <section className="session-details-admin" data-admin-only="panel" id="sessionDetailsAdmin">
-        <div className="session-details-admin-head">
-          <div className="session-details-admin-copy">
-            <span className="mini-kicker">DATOS DE LA SESIÓN</span>
-            <b>Título, fecha y lugar</b>
-            <small>Solo administración puede modificarlos.</small>
-          </div>
-          <button type="button" onClick={() => setEditorAbierto((abierto) => !abierto)}>
-            {editorAbierto ? "Cerrar edición" : "Editar datos"}
-          </button>
-        </div>
-
-        {editorAbierto && (
-          <form action={guardarDatos} className="session-details-editor">
-            <input name="sesion" type="hidden" value={sesion.id} />
-            <input name="estado" type="hidden" value={sesion.estado} />
-            <div className="session-details-grid">
-              <label>
-                TÍTULO
-                <input defaultValue={sesion.titulo} name="episodio" required />
-              </label>
-              <label>
-                PODCAST
-                <input defaultValue={sesion.podcast ?? ""} name="podcast" />
-              </label>
-              <label>
-                ENLACE
-                <input defaultValue={sesion.url ?? ""} name="url" type="url" />
-              </label>
-              <label>
-                FECHA
-                <input defaultValue={sesion.fecha ?? ""} name="fecha" type="date" />
-              </label>
-              <label>
-                INICIO
-                <input defaultValue={sesion.inicio ?? ""} name="inicio" type="time" />
-              </label>
-              <label>
-                FIN
-                <input defaultValue={sesion.fin ?? ""} name="fin" type="time" />
-              </label>
-              <label>
-                LUGAR
-                <input defaultValue={sesion.lugar ?? ""} name="lugar" />
-              </label>
-            </div>
-            <div className="admin-actions">
-              <button disabled={guardandoDatos} type="submit">
-                {guardandoDatos ? "Guardando…" : "Guardar cambios"}
-              </button>
-              <button type="button" onClick={() => setEditorAbierto(false)}>
-                Cancelar
-              </button>
-            </div>
-            <p className="session-admin-message" role="status">
-              {resultadoDatos.error ?? resultadoDatos.exito}
-            </p>
-          </form>
-        )}
-      </section>
     </>
   );
 }
@@ -349,7 +424,9 @@ function EditorDeEncuadre({
   return (
     <div className="thumb-crop-backdrop" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
       <section className="thumb-crop-modal" data-admin-only="panel">
-        <span className="mini-kicker">{modo === "ficha" ? "IMAGEN EN FICHA" : "MINIATURA"}</span>
+        <span className="mini-kicker">
+          {modo === "ficha" ? "IMAGEN PRINCIPAL" : "MINIATURA"}
+        </span>
         <h2 id="cropTitle">Ajusta el encuadre</h2>
         <p>
           {modo === "ficha"
@@ -382,17 +459,26 @@ function EditorDeEncuadre({
             onChange={(event) => setZoom(Number(event.target.value))}
           />
         </label>
-        <div className="admin-actions">
-          <button type="button" onClick={() => {
-            setFoco({ x: 0.5, y: 0.5 });
-            setZoom(1);
-          }}>
+        <div className="session-admin-buttons">
+          <button
+            className="session-admin-button secundario"
+            type="button"
+            onClick={() => {
+              setFoco({ x: 0.5, y: 0.5 });
+              setZoom(1);
+            }}
+          >
             Centrar
           </button>
-          <button type="button" onClick={onCancelar}>
+          <button className="session-admin-button secundario" type="button" onClick={onCancelar}>
             Cancelar
           </button>
-          <button disabled={cargando || guardando} type="button" onClick={guardar}>
+          <button
+            className="session-admin-button"
+            disabled={cargando || guardando}
+            type="button"
+            onClick={guardar}
+          >
             {guardando ? "Guardando…" : "Guardar encuadre"}
           </button>
         </div>

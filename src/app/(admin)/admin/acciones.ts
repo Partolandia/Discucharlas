@@ -58,7 +58,45 @@ const discucharla = z.object({
   lugar: z.string().trim().max(200),
   resumen: z.string().trim().max(4000),
   estado: z.enum(["draft", "upcoming", "past", "cancelled"]),
+  // Qué hacer con la próxima que ya existía, si la nueva ocupa su lugar.
+  relevo: z.enum(["", "past", "cancelled", "propuesta"]),
 });
+
+/**
+ * Libera el puesto de "próxima" aplicando lo que decidió administración a la
+ * sesión que lo ocupaba. Volver a propuestas la devuelve al banco para que
+ * pueda ganar otra votación más adelante.
+ */
+async function liberarProxima(
+  supabase: ClienteSupabase,
+  relevo: "past" | "cancelled" | "propuesta",
+  actorId: string
+): Promise<string | null> {
+  const { data: previa } = await supabase
+    .from("sessions")
+    .select("id, episode_title, podcast_name, episode_url, image_path, summary")
+    .eq("status", "upcoming")
+    .maybeSingle();
+  if (!previa) return null;
+
+  if (relevo === "propuesta") {
+    const { error: alta } = await supabase.from("podcast_proposals").insert({
+      proposed_by: actorId,
+      episode_title: previa.episode_title,
+      podcast_name: previa.podcast_name,
+      episode_url: previa.episode_url,
+      description: previa.summary,
+      image_path: previa.image_path,
+    });
+    if (alta) return comoMensaje(alta, "No se pudo devolver la anterior a propuestas.");
+  }
+
+  const { error } = await supabase
+    .from("sessions")
+    .update({ status: relevo === "propuesta" ? "cancelled" : relevo })
+    .eq("id", previa.id);
+  return comoMensaje(error, "No se pudo liberar la discucharla próxima anterior.");
+}
 
 export async function crearDiscucharla(_previo: Resultado, datos: FormData): Promise<Resultado> {
   const perfil = await exigirAdministradora();
@@ -68,6 +106,7 @@ export async function crearDiscucharla(_previo: Resultado, datos: FormData): Pro
         .map((k) => [k, datos.get(k) ?? ""])
     ),
     estado: datos.get("estado") || "draft",
+    relevo: datos.get("relevo") ?? "",
   });
   if (!leido.success) return { error: leido.error.issues[0].message };
 
@@ -76,8 +115,12 @@ export async function crearDiscucharla(_previo: Resultado, datos: FormData): Pro
 
   const supabase = await crearClienteServidor();
   // "Próxima" se pide aparte: `activate_session` es quien garantiza que solo
-  // haya una, jubilando a la anterior en la misma transacción.
+  // haya una, y se niega si el puesto sigue ocupado.
   const proxima = leido.data.estado === "upcoming";
+  if (proxima && leido.data.relevo) {
+    const fallo = await liberarProxima(supabase, leido.data.relevo, perfil.id);
+    if (fallo) return { error: fallo };
+  }
   const { data: creada, error } = await supabase
     .from("sessions")
     .insert({
@@ -120,6 +163,8 @@ export async function crearDiscucharla(_previo: Resultado, datos: FormData): Pro
   revalidatePath("/calendario");
   revalidatePath("/inicio");
   revalidatePath("/nuestras-discucharlas");
+  revalidatePath("/propuestas");
+  revalidatePath("/propuestas/lista");
   return {
     exito: proxima
       ? "Creada y activada. El club ya la ve en Inicio."
@@ -291,43 +336,52 @@ export async function cambiarPortadaDiscucharla(
     .maybeSingle();
   if (lectura || !actual) return { error: "La Discucharla ya no existe." };
 
-  await fijarBaselinePortadaSiFalta(supabase, leido.data.sesion);
+  // Un recorte nace de la portada actual, así que la imagen completa que se
+  // subió sigue siendo la referencia a la que vuelve "Restablecer". Una imagen
+  // nueva, en cambio, empieza su propia historia.
+  const esRecorte = datos.get("recorte") === "1";
+  if (esRecorte) await fijarBaselinePortadaSiFalta(supabase, leido.data.sesion);
 
   const { error } = await supabase
     .from("sessions")
-    .update({ image_path: nueva.url })
+    .update(
+      esRecorte
+        ? { image_path: nueva.url }
+        : {
+            image_path: nueva.url,
+            image_path_baseline: nueva.url,
+            focus_x: 50,
+            focus_y: 50,
+            focus_x_baseline: 50,
+            focus_y_baseline: 50,
+          }
+    )
     .eq("id", leido.data.sesion);
   if (error) return { error: comoMensaje(error, "No se pudo cambiar la portada.")! };
-  if (actual.image_path && actual.image_path !== nueva.url) await borrarImagen(actual.image_path);
+  // La anterior solo se borra si ya no la necesita "Restablecer".
+  if (
+    actual.image_path &&
+    actual.image_path !== nueva.url &&
+    !(await esPortadaDeReferencia(supabase, leido.data.sesion, actual.image_path))
+  ) {
+    await borrarImagen(actual.image_path);
+  }
 
   revalidarFicha(leido.data.sesion);
-  return { exito: "Portada actualizada." };
+  return { exito: esRecorte ? "Encuadre guardado." : "Portada actualizada." };
 }
 
-export async function quitarPortadaDiscucharla(
-  _previo: Resultado,
-  datos: FormData
-): Promise<Resultado> {
-  await exigirAdministradora();
-  const leido = portadaFicha.safeParse({ sesion: datos.get("sesion") });
-  if (!leido.success) return { error: "Discucharla no válida." };
-
-  const supabase = await crearClienteServidor();
-  const { data: actual } = await supabase
+async function esPortadaDeReferencia(
+  supabase: ClienteSupabase,
+  sessionId: string,
+  imagen: string
+) {
+  const { data } = await supabase
     .from("sessions")
-    .select("image_path")
-    .eq("id", leido.data.sesion)
+    .select("image_path_baseline")
+    .eq("id", sessionId)
     .maybeSingle();
-  if (!actual) return { error: "La Discucharla ya no existe." };
-
-  await fijarBaselinePortadaSiFalta(supabase, leido.data.sesion);
-
-  const { error } = await supabase.from("sessions").update({ image_path: null }).eq("id", leido.data.sesion);
-  if (error) return { error: comoMensaje(error, "No se pudo quitar la portada.")! };
-  await borrarImagen(actual.image_path);
-
-  revalidarFicha(leido.data.sesion);
-  return { exito: "Portada eliminada." };
+  return data?.image_path_baseline === imagen;
 }
 
 export async function restaurarPortadaDiscucharla(

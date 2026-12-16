@@ -102,165 +102,184 @@
   padding: 11px 12px;
 }
 
-/* La ficha replica los cuatro accesos de portada del prototipo. Varios de ellos
- * son formularios para que la subida y la eliminación sigan autorizándose en
- * el servidor, sin alterar la retícula compacta de los botones. */
-#sesion .session-cover-admin-actions > form {
+/* ------------------------------------------------------------------------ *
+ * "Administrar contenido": todo lo de administración de la ficha en un solo
+ * desplegable. Antes eran tres paneles sueltos que ocupaban media pantalla
+ * aunque no se usaran. Sigue el patrón de `#clubAdminTools` en Propuestas.
+ * ------------------------------------------------------------------------ */
+#sesion .session-admin-tools {
+  margin: 12px 0 14px;
+  border: 1px solid rgb(121, 173, 181);
+  border-radius: 11px;
+  padding: 0 13px;
+  background: var(--admin-tint);
+  color: var(--admin-accent-dark);
+}
+
+#sesion .session-admin-tools > summary {
+  min-height: 42px;
+  padding: 12px 0;
+  font: 800 13px/1.2 var(--sans);
+  cursor: pointer;
+}
+
+#sesion .session-admin-tools[open] {
+  padding-bottom: 14px;
+}
+
+#sesion .session-admin-intro {
+  margin: 0 0 4px;
+  color: var(--admin-accent-dark);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+#sesion .session-admin-group {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(185, 214, 219);
+}
+
+#sesion .session-admin-group .mini-kicker {
+  margin-bottom: 8px !important;
+  color: var(--coral);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+/* Estado y Datos caben en un renglón: rótulo a la izquierda, control a la
+ * derecha. El editor desplegado se va al renglón siguiente. */
+#sesion .session-admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#sesion .session-admin-row .mini-kicker {
+  margin-bottom: 0 !important;
+}
+
+#sesion .session-admin-row > .session-details-editor,
+#sesion .session-admin-message {
+  flex-basis: 100%;
+}
+
+#sesion .session-admin-row > select {
+  flex: 0 1 168px;
+  min-height: 36px;
+  padding: 7px 26px 7px 11px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+#sesion .session-admin-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+#sesion .session-admin-buttons > form {
   display: contents;
 }
 
-/* Restablecer es el quinto botón: ocupa su propio renglón bajo la retícula. */
-#sesion .session-cover-admin-actions .session-cover-restore {
-  grid-column: 1 / -1 !important;
-}
-
-#sesion .session-cover-admin-actions .session-admin-button {
-  display: grid;
+#sesion .session-admin-button {
+  display: inline-grid;
   place-items: center;
-  width: 100%;
-  min-width: 0;
+  min-height: 34px;
   border: 1.5px solid var(--admin-accent);
   border-radius: 999px;
-  padding: 8px 6px;
-  background: var(--admin-tint);
-  color: var(--admin-accent-dark);
-  font: 700 9px/1.15 var(--sans);
+  padding: 7px 14px;
+  background: var(--admin-accent);
+  color: var(--white);
+  font: 700 11.5px/1.15 var(--sans);
   text-align: center;
   cursor: pointer;
 }
 
+#sesion .session-admin-button.secundario {
+  background: var(--white);
+  color: var(--admin-accent-dark);
+}
+
+/* Mientras "Editar datos" está abierto se queda en coral, para saber de dónde
+ * salió el formulario que hay debajo. */
+#sesion .session-admin-button.activo {
+  border-color: var(--coral);
+  background: var(--coral);
+  color: var(--white);
+}
+
+#sesion .session-admin-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 #sesion .session-admin-message {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 9px;
+  margin: 8px 0 0;
+  font-size: 10.5px;
   line-height: 1.35;
 }
 
-#sesion .session-cover-focus {
+/* El resumen publicado se lee aquí mismo y se edita al tocarlo. */
+#sesion .session-admin-summary {
+  display: block;
+  width: 100%;
+  border: 1px solid rgb(185, 214, 219);
+  border-radius: 11px;
+  padding: 11px 12px;
+  background: var(--white);
+  color: var(--ink);
+  font: 700 12px/1.5 var(--sans);
+  text-align: left;
+  white-space: pre-line;
+  cursor: pointer;
+}
+
+#sesion .session-admin-summary-input {
+  width: 100%;
+  min-height: 108px;
+  margin-bottom: 9px;
+  border: 1px solid rgb(185, 214, 219);
+  border-radius: 11px;
+  padding: 11px 12px;
+  background: var(--white);
+  color: var(--ink);
+  font: 500 12px/1.5 var(--sans);
+  resize: vertical;
+}
+
+#sesion .session-details-editor {
+  margin-top: 4px;
+}
+
+#sesion .session-details-grid {
   display: grid;
-  gap: 7px;
-  margin-top: 12px;
-  padding-top: 11px;
-  border-top: 1px solid var(--line);
+  gap: 9px;
+  margin-bottom: 11px;
 }
 
-#sesion .session-cover-focus > b {
-  font-family: var(--serif);
-}
-
-#sesion .session-cover-focus > p {
-  margin: 0;
-}
-
-#sesion .session-cover-focus label {
+#sesion .session-details-grid label {
   display: grid;
   gap: 4px;
-  font-size: 8px;
+  color: var(--admin-accent-dark);
+  font-size: 8.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
 
-#sesion .session-cover-focus input[type="range"] {
-  width: 100%;
-  accent-color: var(--admin-accent);
-}
-
-#sesion .state-control .session-admin-message {
-  flex-basis: 100%;
-}
-
-/* Ajustes editoriales de los tres paneles administrativos de la ficha. */
-#sesion :is(.session-cover-admin, .session-details-admin, .session-state)[data-admin-only="panel"] {
-  margin: 22px 4px 18px !important;
-  padding: 27px 15px 15px !important;
-}
-
-#sesion .session-cover-admin-copy,
-#sesion .session-details-admin-copy {
-  text-align: center;
-}
-
-#sesion .session-cover-admin-copy .mini-kicker,
-#sesion .session-details-admin-copy .mini-kicker {
-  margin-bottom: 7px !important;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-}
-
-#sesion .session-cover-admin-copy b,
-#sesion .session-details-admin-copy b {
-  display: block;
-  font: 600 19px/1.1 var(--serif);
-}
-
-#sesion .session-cover-admin-copy small,
-#sesion .session-details-admin-copy small {
-  display: block;
-  max-width: 260px;
-  margin: 6px auto 13px;
-  font-size: 10px;
-  line-height: 1.45;
-}
-
-#sesion .session-cover-admin-actions {
-  gap: 8px !important;
-}
-
-#sesion .session-cover-admin-actions :is(button, .session-admin-button) {
-  min-height: 42px;
-  font-weight: 800 !important;
-}
-
-#sesion .session-state {
-  display: grid !important;
-  justify-items: center;
-  gap: 9px;
-  text-align: center;
-}
-
-#sesion .session-state > b {
-  font: 600 16px/1.2 var(--serif) !important;
-  letter-spacing: -0.01em;
-}
-
-#sesion .session-state select {
-  width: min(100%, 190px);
-  min-height: 39px;
-  margin: 0 auto;
-  padding: 8px 30px 8px 12px !important;
-  font-weight: 800 !important;
-  text-align: center;
-}
-
-#sesion .session-details-admin-head {
-  align-items: center;
-}
-
-#sesion .session-details-admin-head > button {
-  flex: 0 0 auto;
-  min-height: 40px;
-  padding-inline: 14px;
-  font-weight: 800;
-}
-
-#sesion .session-details-editor {
-  margin-top: 15px;
-  padding-top: 15px;
-}
-
-#sesion .session-details-grid {
-  gap: 11px;
-}
-
 #sesion .session-details-grid input {
-  min-height: 42px;
-  font-size: 11px !important;
-}
-
-#sesion :is(.session-cover-focus, .session-details-editor) .admin-actions {
-  justify-content: center;
-  gap: 9px;
-  margin-top: 14px;
+  min-height: 38px;
+  border: 1px solid rgb(185, 214, 219);
+  border-radius: 9px;
+  padding: 8px 10px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 12px !important;
+  font-weight: 500;
 }
 
 /* Editor emergente de encuadre, igual al diálogo del prototipo. */
@@ -286,9 +305,12 @@
   font: 600 26px/1 var(--serif);
 }
 
+/* El texto que explica qué cambia cada encuadre se leía demasiado fino. */
 #sesion .thumb-crop-modal > p {
   margin: 0 0 14px;
-  font-size: 10px;
+  color: var(--admin-accent-dark);
+  font-size: 11.5px;
+  font-weight: 700;
   line-height: 1.45;
 }
 
@@ -325,18 +347,14 @@
   accent-color: var(--admin-accent);
 }
 
-#sesion .thumb-crop-modal .admin-actions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 0;
+#sesion .thumb-crop-modal .session-admin-buttons {
+  justify-content: flex-end;
 }
 
-#sesion .thumb-crop-modal .admin-actions button {
-  min-height: 48px;
-  padding: 8px 6px;
+#sesion .thumb-crop-modal .mini-kicker {
+  color: var(--coral);
   font-size: 9px;
-  line-height: 1.15;
+  letter-spacing: 0.13em;
 }
 
 /*
@@ -855,6 +873,203 @@
 .password-visibility:focus-visible {
   outline: 2px solid var(--admin-accent);
   outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------------ *
+ * El gris de los textos de apoyo se perdía sobre el papel del club. Es el
+ * mismo tono, un par de pasos más oscuro, y vale para toda la app.
+ * ------------------------------------------------------------------------ */
+:root {
+  --muted: #5d555b;
+}
+
+/* ------------------------------------------------------------------------ *
+ * Ficha: jerarquía de las tarjetas de planeación.
+ *
+ * El rótulo manda en coral, la pregunta es lo segundo que se lee y la nota de
+ * apoyo queda debajo sin competir. Antes la pregunta y las respuestas pesaban
+ * lo mismo y la sección se leía al revés.
+ * ------------------------------------------------------------------------ */
+#sesion :is(.session-card-rsvp, .session-card-bring) .club-kicker,
+#sesion .session-card-summary .mini-kicker {
+  color: var(--coral) !important;
+  font-weight: 800;
+}
+
+#sesion :is(.session-card-rsvp, .session-card-bring) h3,
+#sesion .session-card-summary h2 {
+  margin: 2px 0 4px;
+  font: 700 22px/1.1 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+#sesion :is(.session-card-rsvp, .session-card-bring) > .club-muted,
+#sesion .session-card-summary > div > p {
+  color: var(--muted) !important;
+  font-size: 11.5px !important;
+  line-height: 1.45;
+}
+
+/*
+ * Opciones de respuesta: la etiqueta y el "Nadie todavía" se leen como un solo
+ * bloque alineado a la izquierda, y el recuadro deja de estirarse de más.
+ */
+#sesion .poll-choice {
+  padding: 8px 10px !important;
+}
+
+#sesion .session-card-rsvp .poll-choice {
+  grid-template-columns: 20px minmax(0, 1fr) auto !important;
+  gap: 2px 10px !important;
+  align-items: center;
+}
+
+#sesion .session-card-rsvp .poll-choice .voters {
+  grid-column: 2 / -1;
+}
+
+#sesion .poll-choice strong {
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+
+#sesion .poll-choice .voters {
+  margin: 0 !important;
+  color: var(--muted) !important;
+  font-size: 11px !important;
+  font-weight: 600;
+  line-height: 1.3 !important;
+}
+
+#sesion .poll-choice .poll-count {
+  align-self: center;
+  min-width: 54px;
+  padding: 5px 8px;
+  font-size: 10.5px !important;
+}
+
+/* La mesa: icono, luego etiqueta y conteo de personas en la misma columna. */
+#sesion .club-bring-grid .poll-choice {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  align-items: center;
+}
+
+#sesion .bring-icon {
+  display: block;
+  width: 19px;
+  height: 19px;
+  color: var(--coral);
+}
+
+#sesion .bring-texto {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+#sesion .club-bring-grid .poll-choice strong {
+  font-size: 12.5px;
+}
+
+/* En dos columnas el conteo tiene que ocupar lo justo o parte el "Nadie
+ * todavía" en dos renglones. */
+#sesion .club-bring-grid .poll-count {
+  min-width: 0;
+  padding: 3px 6px;
+  font-size: 9.5px !important;
+}
+
+#sesion .club-bring-grid .voters {
+  font-size: 10px !important;
+  white-space: nowrap !important;
+}
+
+/* ------------------------------------------------------------------------ *
+ * Historial de Discucharlas.
+ * ------------------------------------------------------------------------ */
+
+/* El subtítulo sobre el morado se leía igual de tenue que la fecha del hero
+ * de Inicio; recibe el mismo trato. */
+#archivo .archive-editorial-head p {
+  color: rgb(250, 245, 252) !important;
+  font-size: 10.5px !important;
+  font-weight: 500;
+}
+
+/*
+ * Crear ficha no filtra nada, así que se separa de las pestañas y se queda en
+ * coral, a la derecha, donde sobraba espacio.
+ */
+#archivo .archive-new-ficha {
+  flex: 0 0 auto;
+  margin-left: auto;
+  border: 1px solid var(--coral) !important;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: var(--coral) !important;
+  color: var(--white) !important;
+  font-size: 9.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------------ *
+ * Crear ficha: relevo de la Discucharla que ya era la próxima.
+ * ------------------------------------------------------------------------ */
+#crear .create-relevo {
+  display: grid;
+  gap: 7px;
+  border: 1px solid var(--coral);
+  border-radius: 13px;
+  padding: 12px 13px;
+  background: rgb(255, 245, 242);
+}
+
+/* Flotar la leyenda la saca del hueco del borde, que se parte cuando el
+ * título de la sesión anterior ocupa dos renglones. */
+#crear .create-relevo legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--coral);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+#crear .create-relevo .field-help {
+  margin: 0 0 3px;
+}
+
+/* Estas no son etiquetas de campo sino opciones, así que no heredan la
+ * versalita del formulario. */
+#crear .create-relevo > label {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0 !important;
+  color: var(--ink);
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-align: left;
+  text-transform: none;
+}
+
+/* El formulario estira todos sus campos al ancho de la tarjeta; un radio no. */
+#crear .create-relevo > label input {
+  flex: 0 0 auto;
+  width: 14px !important;
+  height: 14px;
+  margin: 0;
+}
+
+#crear .create-relevo input {
+  accent-color: var(--coral);
 }
 
 /* ------------------------------------------------------------------------ *

@@ -27,7 +27,13 @@ const FILTROS = [
 ] as const;
 
 /** Pantalla "Historial de Discucharlas" del prototipo v2. */
-export function PantallaArchivo({ fichas }: { fichas: FichaArchivo[] }) {
+export function PantallaArchivo({
+  fichas,
+  esAdmin,
+}: {
+  fichas: FichaArchivo[];
+  esAdmin: boolean;
+}) {
   const router = useRouter();
   const [filtro, setFiltro] = useState<string>("all");
 
@@ -59,6 +65,20 @@ export function PantallaArchivo({ fichas }: { fichas: FichaArchivo[] }) {
             {f.texto}
           </button>
         ))}
+
+        {/*
+         * Hasta ahora una ficha solo nacía de una votación ganada. Cuando nadie
+         * propone, o solo hay una opción, se crea desde aquí.
+         */}
+        {esAdmin && (
+          <button
+            className="archive-new-ficha"
+            type="button"
+            onClick={() => router.push("/admin/discucharlas?proxima=1")}
+          >
+            + Crear Nueva Ficha
+          </button>
+        )}
       </div>
 
       <div className="archive-list-editorial" id="archiveList">

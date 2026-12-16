@@ -1,12 +1,12 @@
 import { crearClienteServidor } from "@/lib/supabase/servidor";
-import { exigirIntegrante } from "@/lib/sesion";
+import { exigirIntegrante, esAdministradora } from "@/lib/sesion";
 import { fechaLarga, hora12 } from "@/lib/fechas";
 import { PantallaArchivo, type FichaArchivo } from "@/components/prototipo/PantallaArchivo";
 
 export const metadata = { title: "Historial de Discucharlas" };
 
 export default async function HistorialDeDiscucharlas() {
-  await exigirIntegrante();
+  const perfil = await exigirIntegrante();
   const supabase = await crearClienteServidor();
 
   // RLS decide qué estados llegan: las borradoras solo a administración.
@@ -28,7 +28,7 @@ export default async function HistorialDeDiscucharlas() {
     portada: s.image_path,
   }));
 
-  return <PantallaArchivo fichas={fichas} />;
+  return <PantallaArchivo fichas={fichas} esAdmin={esAdministradora(perfil)} />;
 }
 
 function capitalizar(texto: string) {

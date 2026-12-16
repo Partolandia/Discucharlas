@@ -7,6 +7,7 @@ import { Backline } from "@/components/prototipo/Backline";
 import { FormularioAccion } from "@/components/admin/FormularioAccion";
 import { BotonAccion } from "@/components/admin/BotonAccion";
 import { PortadaDiscucharla } from "@/components/admin/PortadaDiscucharla";
+import { EstadoNuevaFicha } from "@/components/admin/EstadoNuevaFicha";
 import {
   crearDiscucharla,
   activarDiscucharla,
@@ -15,13 +16,23 @@ import {
 
 export const metadata = { title: "Crear Discucharla" };
 
-export default async function AdminDiscucharlas() {
+export default async function AdminDiscucharlas({
+  searchParams,
+}: {
+  searchParams: Promise<{ proxima?: string }>;
+}) {
+  const { proxima } = await searchParams;
   const supabase = await crearClienteServidor();
   const { data: sesiones } = await supabase
     .from("sessions")
     .select("*")
     .order("date", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false });
+
+  // El historial manda aquí con `?proxima=1` desde "+ Crear Nueva Ficha".
+  const naceProxima = proxima === "1";
+  const proximaActual =
+    (sesiones ?? []).find((s) => s.status === "upcoming")?.episode_title ?? null;
 
   return (
     <section className="page active" id="crear" data-admin-page="true">
@@ -127,18 +138,10 @@ export default async function AdminDiscucharlas() {
               placeholder="Opcional"
             />
           </div>
-          <div className="create-field">
-            <label htmlFor="createState">ESTADO</label>
-            <select className="form-input" defaultValue="draft" id="createState" name="estado">
-              <option value="draft">Borrador</option>
-              <option value="upcoming">Próxima</option>
-              <option value="past">Realizada</option>
-              <option value="cancelled">Cancelada</option>
-            </select>
-            <small className="field-help" id="createStateHelp">
-              Borrador: solo administración puede verla.
-            </small>
-          </div>
+          <EstadoNuevaFicha
+            inicial={naceProxima ? "upcoming" : "draft"}
+            proximaActual={proximaActual}
+          />
         </div>
 
         <p className="cloud-date-hint">

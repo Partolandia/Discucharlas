@@ -145,6 +145,7 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
             lugar: sesion.place,
             estado,
             portada: sesion.image_path,
+            resumen: sesion.summary,
             puedeRestaurarPortada: portadaDifiereDeBaseline({
               image_path: sesion.image_path,
               focus_x: sesion.focus_x,
@@ -188,7 +189,7 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
         <b>Contenido y conversación</b>
       </div>
 
-      <ResumenEpisodio sesion={id} resumen={sesion.summary} esAdmin={esAdmin} />
+      <ResumenEpisodio resumen={sesion.summary} esAdmin={esAdmin} />
 
       <NotaPrivada sesion={id} nota={nota.data?.note ?? ""} />
 
