@@ -51,7 +51,6 @@ export default async function VistaPrevia({
             portada: null,
             encuadre: { x: 50, y: 50 },
           }}
-          esAdmin
           realizadas={11}
           propuestas={7}
           votacionAbierta

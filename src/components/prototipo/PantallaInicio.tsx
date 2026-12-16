@@ -3,8 +3,6 @@
 import { useRouter } from "next/navigation";
 import type { CSSProperties } from "react";
 import { IMAGENES } from "@/lib/prototipo";
-import { EncuadreDePortada } from "@/components/prototipo/EncuadreDePortada";
-
 export type HiloResumen = {
   id: string;
   titulo: string;
@@ -21,7 +19,6 @@ export type DatosInicio = {
     /** Punto focal de la portada, en porcentaje. */
     encuadre: { x: number; y: number };
   } | null;
-  esAdmin: boolean;
   realizadas: number;
   propuestas: number | null;
   votacionAbierta: boolean;
@@ -36,7 +33,6 @@ export type DatosInicio = {
  */
 export function PantallaInicio({
   sesion,
-  esAdmin,
   realizadas,
   propuestas,
   votacionAbierta,
@@ -111,16 +107,6 @@ export function PantallaInicio({
           </button>
         </div>
       </article>
-
-      {/* Justo debajo del hero, para que se vea a qué imagen se refiere. */}
-      {esAdmin && sesion && (
-        <EncuadreDePortada
-          hayPortada={Boolean(sesion.portada)}
-          sesion={sesion.id}
-          x={sesion.encuadre.x}
-          y={sesion.encuadre.y}
-        />
-      )}
 
       <div aria-label="Resumen del club" className="archive-memory-strip" id="archiveMemoryStrip">
         <article

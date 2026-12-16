@@ -21,6 +21,27 @@ function comoMensaje(error: { message: string } | null, respaldo: string) {
   return limpio.length > 3 && /[a-záéíóúñ]/i.test(limpio) ? limpio : respaldo;
 }
 
+type ClienteSupabase = Awaited<ReturnType<typeof crearClienteServidor>>;
+
+/** Antes del primer cambio, guarda imagen y encuadre tal como estaban. */
+async function fijarBaselinePortadaSiFalta(supabase: ClienteSupabase, sessionId: string) {
+  const { data } = await supabase
+    .from("sessions")
+    .select("image_path, focus_x, focus_y, focus_x_baseline")
+    .eq("id", sessionId)
+    .maybeSingle();
+  if (!data || data.focus_x_baseline !== null) return;
+
+  await supabase
+    .from("sessions")
+    .update({
+      image_path_baseline: data.image_path,
+      focus_x_baseline: data.focus_x ?? 50,
+      focus_y_baseline: data.focus_y ?? 50,
+    })
+    .eq("id", sessionId);
+}
+
 // ---------------------------------------------------------------------------
 // discucharlas
 // ---------------------------------------------------------------------------
@@ -66,6 +87,13 @@ export async function crearDiscucharla(_previo: Resultado, datos: FormData): Pro
       podcast_name: leido.data.podcast,
       episode_url: leido.data.url || null,
       image_path: portada.url,
+      ...(portada.url
+        ? {
+            image_path_baseline: portada.url,
+            focus_x_baseline: 50,
+            focus_y_baseline: 50,
+          }
+        : {}),
       date: leido.data.fecha || null,
       start_time: leido.data.inicio || null,
       end_time: leido.data.fin || null,
@@ -116,6 +144,7 @@ export async function guardarEncuadre(_previo: Resultado, datos: FormData): Prom
   if (!leido.success) return { error: "Encuadre no válido." };
 
   const supabase = await crearClienteServidor();
+  await fijarBaselinePortadaSiFalta(supabase, leido.data.sesion);
   const { error } = await supabase
     .from("sessions")
     .update({ focus_x: leido.data.x, focus_y: leido.data.y })
@@ -262,6 +291,8 @@ export async function cambiarPortadaDiscucharla(
     .maybeSingle();
   if (lectura || !actual) return { error: "La Discucharla ya no existe." };
 
+  await fijarBaselinePortadaSiFalta(supabase, leido.data.sesion);
+
   const { error } = await supabase
     .from("sessions")
     .update({ image_path: nueva.url })
@@ -288,12 +319,63 @@ export async function quitarPortadaDiscucharla(
     .eq("id", leido.data.sesion)
     .maybeSingle();
   if (!actual) return { error: "La Discucharla ya no existe." };
+
+  await fijarBaselinePortadaSiFalta(supabase, leido.data.sesion);
+
   const { error } = await supabase.from("sessions").update({ image_path: null }).eq("id", leido.data.sesion);
   if (error) return { error: comoMensaje(error, "No se pudo quitar la portada.")! };
   await borrarImagen(actual.image_path);
 
   revalidarFicha(leido.data.sesion);
   return { exito: "Portada eliminada." };
+}
+
+export async function restaurarPortadaDiscucharla(
+  _previo: Resultado,
+  datos: FormData,
+): Promise<Resultado> {
+  await exigirAdministradora();
+  const leido = portadaFicha.safeParse({ sesion: datos.get("sesion") });
+  if (!leido.success) return { error: "Discucharla no válida." };
+
+  const supabase = await crearClienteServidor();
+  const { data: actual } = await supabase
+    .from("sessions")
+    .select("image_path, focus_x, focus_y, image_path_baseline, focus_x_baseline, focus_y_baseline")
+    .eq("id", leido.data.sesion)
+    .maybeSingle();
+  if (!actual) return { error: "La Discucharla ya no existe." };
+  if (actual.focus_x_baseline === null) {
+    return { error: "Todavía no hay una versión guardada para restablecer." };
+  }
+
+  const imagenObjetivo = actual.image_path_baseline;
+  const fx = actual.focus_x_baseline ?? 50;
+  const fy = actual.focus_y_baseline ?? 50;
+
+  if (
+    actual.image_path === imagenObjetivo &&
+    actual.focus_x === fx &&
+    actual.focus_y === fy
+  ) {
+    return { exito: "La imagen ya está como al inicio." };
+  }
+
+  const imagenActual = actual.image_path;
+  const { error } = await supabase
+    .from("sessions")
+    .update({
+      image_path: imagenObjetivo,
+      focus_x: fx,
+      focus_y: fy,
+    })
+    .eq("id", leido.data.sesion);
+  if (error) return { error: comoMensaje(error, "No se pudo restablecer la portada.")! };
+
+  if (imagenActual && imagenActual !== imagenObjetivo) await borrarImagen(imagenActual);
+
+  revalidarFicha(leido.data.sesion);
+  return { exito: "Imagen restablecida a como estaba al inicio." };
 }
 
 function revalidarFicha(id: string) {

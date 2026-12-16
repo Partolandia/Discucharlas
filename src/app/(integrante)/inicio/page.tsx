@@ -1,5 +1,5 @@
 import { crearClienteServidor } from "@/lib/supabase/servidor";
-import { exigirIntegrante, esAdministradora } from "@/lib/sesion";
+import { exigirIntegrante } from "@/lib/sesion";
 import { fechaLarga, hora12 } from "@/lib/fechas";
 import { PantallaInicio, type HiloResumen } from "@/components/prototipo/PantallaInicio";
 
@@ -31,7 +31,7 @@ export default async function Inicio() {
     supabase.from("community_replies").select("thread_id").is("deleted_at", null),
   ]);
 
-  const perfil = await exigirIntegrante();
+  await exigirIntegrante();
   const [proxima, realizadas, propuestas, ronda, hilos, respuestas] = await datos;
 
   const s = proxima.data;
@@ -66,7 +66,6 @@ export default async function Inicio() {
             }
           : null
       }
-      esAdmin={esAdministradora(perfil)}
       realizadas={realizadas.count ?? 0}
       propuestas={propuestas.count ?? 0}
       votacionAbierta={Boolean(ronda.data)}

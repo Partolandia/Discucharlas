@@ -165,7 +165,7 @@
 }
 
 /* Ajustes editoriales de los tres paneles administrativos de la ficha. */
-#sesion :is(.session-cover-admin, .session-details-admin, .session-state)[data-admin-only="panel"] {
+#sesion :is(.session-restore-admin, .session-cover-admin, .session-details-admin, .session-state)[data-admin-only="panel"] {
   margin: 22px 4px 18px !important;
   padding: 27px 15px 15px !important;
 }
@@ -202,6 +202,18 @@
 }
 
 #sesion .session-cover-admin-actions :is(button, .session-admin-button) {
+  min-height: 42px;
+  font-weight: 800 !important;
+}
+
+#sesion .session-restore-admin {
+  display: grid !important;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+#sesion .session-restore-admin .session-admin-button {
   min-height: 42px;
   font-weight: 800 !important;
 }

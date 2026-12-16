@@ -886,7 +886,10 @@ export type Database = {
         created_at: string,
         updated_at: string,
         focus_x: number,
-        focus_y: number
+        focus_y: number,
+        image_path_baseline: string | null,
+        focus_x_baseline: number | null,
+        focus_y_baseline: number | null
       }
       Insert: {
         id?: string,
@@ -905,7 +908,10 @@ export type Database = {
         created_at?: string,
         updated_at?: string,
         focus_x?: number,
-        focus_y?: number
+        focus_y?: number,
+        image_path_baseline?: string | null,
+        focus_x_baseline?: number | null,
+        focus_y_baseline?: number | null
       }
       Update: {
         id?: string,
@@ -924,7 +930,10 @@ export type Database = {
         created_at?: string,
         updated_at?: string,
         focus_x?: number,
-        focus_y?: number
+        focus_y?: number,
+        image_path_baseline?: string | null,
+        focus_x_baseline?: number | null,
+        focus_y_baseline?: number | null
       }
       Relationships: [
         {

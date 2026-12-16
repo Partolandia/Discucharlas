@@ -13,6 +13,7 @@ import { Calificacion } from "@/components/discucharla/Calificacion";
 import { Comentar } from "@/components/discucharla/Comentar";
 import { AgregarEnlace } from "@/components/discucharla/AgregarEnlace";
 import { ControlesSesionAdmin } from "@/components/discucharla/ControlesSesionAdmin";
+import { portadaDifiereDeBaseline } from "@/lib/portada-sesion";
 
 export default async function Discucharla({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -143,7 +144,14 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
             fin: sesion.end_time,
             lugar: sesion.place,
             estado,
-            portada: sesion.image_path,
+            puedeRestaurarPortada: portadaDifiereDeBaseline({
+              image_path: sesion.image_path,
+              focus_x: sesion.focus_x,
+              focus_y: sesion.focus_y,
+              image_path_baseline: sesion.image_path_baseline ?? null,
+              focus_x_baseline: sesion.focus_x_baseline ?? null,
+              focus_y_baseline: sesion.focus_y_baseline ?? null,
+            }),
           }}
         />
       )}
