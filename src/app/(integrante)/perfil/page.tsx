@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { exigirIntegrante } from "@/lib/sesion";
-import { salir } from "@/app/entrar/acciones";
-import { iniciales } from "@/lib/nombres";
+import { iniciales, acentoDe } from "@/lib/nombres";
 import { fechaLarga } from "@/lib/fechas";
 import { Backline } from "@/components/prototipo/Backline";
 import { FormularioPerfil } from "@/components/club/FormularioPerfil";
@@ -65,7 +64,11 @@ export default async function MiPerfil() {
         <div
           className={perfil.avatar_path ? "profile-avatar has-photo" : "profile-avatar"}
           id="profileAvatar"
-          style={perfil.avatar_path ? { backgroundImage: `url("${perfil.avatar_path}")` } : undefined}
+          style={
+            perfil.avatar_path
+              ? { backgroundImage: `url("${perfil.avatar_path}")` }
+              : { background: acentoDe(perfil.id, perfil.avatar_color) }
+          }
         >
           {perfil.avatar_path ? "" : iniciales(nombre)}
         </div>
@@ -73,8 +76,10 @@ export default async function MiPerfil() {
         <p hidden={!cumple} id="profileBirthday">
           {cumple}
         </p>
-        <FotoDePerfil tieneFoto={Boolean(perfil.avatar_path)} />
       </div>
+
+      {/* Fuera del recuadro: encima del collage el botón lo tapaba. */}
+      <FotoDePerfil tieneFoto={Boolean(perfil.avatar_path)} />
 
       <FormularioPerfil perfil={perfil} />
 
@@ -113,11 +118,6 @@ export default async function MiPerfil() {
         </div>
       </section>
 
-      <form action={salir}>
-        <button className="club-back" type="submit">
-          Cerrar sesión
-        </button>
-      </form>
     </section>
   );
 }

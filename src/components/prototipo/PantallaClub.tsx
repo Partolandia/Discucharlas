@@ -93,8 +93,11 @@ export function PantallaClub({
             <div className="club-member-copy">
               <small>{i.epigrafe}</small>
               <b>{i.nombre}</b>
-              <span>{i.detalle}</span>
+              {!i.esMio && <span>{i.detalle}</span>}
             </div>
+            {/* En tu propia ficha la acción se lee junto a la flecha, no
+                debajo del nombre como un dato más. */}
+            {i.esMio && <span className="club-member-accion">{i.detalle}</span>}
             <b className="club-member-arrow">›</b>
           </article>
         ))}

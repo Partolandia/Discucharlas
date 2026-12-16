@@ -135,6 +135,19 @@
   line-height: 1.4;
 }
 
+/* Lo que alguien apuntó en "Otro" se leía como letra chica gris; pesa lo
+ * mismo que el botón que lo guardó. */
+#sesion .bring-otros p {
+  margin: 3px 0 !important;
+  color: var(--ink) !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+
+#sesion .bring-otros p b {
+  font-weight: 700;
+}
+
 #sesion .session-admin-group {
   margin-top: 14px;
   padding-top: 12px;
@@ -143,7 +156,7 @@
 
 #sesion .session-admin-group .mini-kicker {
   margin-bottom: 8px !important;
-  color: var(--coral);
+  color: var(--admin-accent);
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.13em;
@@ -597,13 +610,76 @@
   flex-wrap: wrap;
 }
 
+/* "Link copiado" es más ancho que "Copiar link": si el botón crece, se come a
+ * "Más". Las dos pastillas reparten el ancho y ya no se mueven. */
 #accesos .entry-copy {
-  flex: 0 0 auto;
+  flex: 1 1 0;
+  min-width: 0;
   max-width: 100%;
+  border-radius: 999px !important;
+  text-align: center;
+  white-space: nowrap;
 }
 
 #accesos .entry-more {
   min-width: min(112px, 100%);
+}
+
+#accesos .entry-more summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 999px !important;
+  list-style: none;
+}
+
+#accesos .entry-more summary::-webkit-details-marker {
+  display: none;
+}
+
+#accesos .entry-more summary::after {
+  content: "▾";
+  font-size: 9px;
+}
+
+#accesos .entry-more[open] summary::after {
+  content: "▴";
+}
+
+/* Las dos acciones del enlace, lado a lado y en coral. */
+#accesos .entry-more-acciones {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+#accesos .entry-more-acciones form {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/*
+ * Las dos acciones tocan el enlace, así que van en coral. El estilo global de
+ * los controles de administración gana por `!important`: en vez de pelear con
+ * la cascada se le cambian los tokens que consume.
+ */
+#accesos .entry-more-acciones button {
+  --admin-tint: var(--coral);
+  --admin-tint-strong: var(--coral);
+  --admin-accent: var(--coral);
+  --admin-accent-dark: var(--white);
+  width: 100%;
+  min-height: 34px;
+  border-radius: 999px !important;
+  font-weight: 700;
+  text-align: center !important;
+  line-height: 1.2 !important;
+  padding: 7px 8px !important;
+}
+
+#accesos .entry-more-acciones button:disabled {
+  opacity: 0.55;
 }
 
 #accesos .entry-more[open] {
@@ -886,13 +962,13 @@
 /* ------------------------------------------------------------------------ *
  * Ficha: jerarquía de las tarjetas de planeación.
  *
- * El rótulo manda en coral, la pregunta es lo segundo que se lee y la nota de
- * apoyo queda debajo sin competir. Antes la pregunta y las respuestas pesaban
- * lo mismo y la sección se leía al revés.
+ * El rótulo manda en aqua (en coral no se leía), la pregunta es lo segundo que
+ * se lee y la nota de apoyo queda debajo sin competir. Antes la pregunta y las
+ * respuestas pesaban lo mismo y la sección se leía al revés.
  * ------------------------------------------------------------------------ */
 #sesion :is(.session-card-rsvp, .session-card-bring) .club-kicker,
 #sesion .session-card-summary .mini-kicker {
-  color: var(--coral) !important;
+  color: var(--admin-accent) !important;
   font-weight: 800;
 }
 
@@ -983,6 +1059,203 @@
 #sesion .club-bring-grid .voters {
   font-size: 10px !important;
   white-space: nowrap !important;
+}
+
+/* Los pies de cada ajuste quedaban en 8px grises: ilegibles. */
+.setting-row small {
+  color: #4b413c !important;
+  font-size: 9.5px !important;
+}
+
+/* Las dos tarjetas del final de Inicio tenían el pie en 8.5px: no se leía. */
+#inicio .feature-copy > span {
+  color: #4b413c !important;
+  font-size: 10.5px !important;
+}
+
+/* ------------------------------------------------------------------------ *
+ * Club: tu propia ficha se distingue del resto.
+ * ------------------------------------------------------------------------ */
+
+/* El fondo toma tu color rebajado, para reconocerla de un vistazo. */
+#club .club-member-own {
+  background:
+    linear-gradient(rgba(255, 253, 250, 0.84), rgba(255, 253, 250, 0.84)),
+    var(--member-accent) !important;
+  border-color: var(--member-accent) !important;
+}
+
+/* Tu ficha gana una columna para la acción, a la izquierda de la flecha. */
+#club .member.club-member-own {
+  grid-template-columns: 48px minmax(0, 1fr) auto 18px;
+  gap: 8px;
+}
+
+#club .club-member-accion {
+  justify-self: end;
+  color: #a56c11 !important;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-align: right;
+}
+
+/* ------------------------------------------------------------------------ *
+ * Perfil.
+ * ------------------------------------------------------------------------ */
+
+/* La pastilla del cumpleaños competía con el nombre. */
+#perfil #profileBirthday {
+  font-size: 11px !important;
+  padding: 3px 9px !important;
+}
+
+/* Cambiar la foto es un enlace bajo el recuadro, no un botón sobre el arte. */
+#perfil #profilePhotoControls {
+  margin: 8px 0 4px !important;
+}
+
+#perfil #profilePhotoControls button {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 2px 4px !important;
+  color: var(--aub) !important;
+  font: 600 11.5px var(--sans) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+#perfil #profilePhotoControls button#removeProfilePhotoBtn {
+  color: var(--danger-wine) !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+/* El correo no se puede cambiar: se ve apagado, pero legible. */
+#perfil .profile-edit-grid input.profile-email-input {
+  background: rgb(235, 231, 226) !important;
+  border-color: rgb(210, 203, 195) !important;
+  color: var(--ink) !important;
+  cursor: default;
+}
+
+#perfil .profile-email-nota {
+  display: block;
+  margin-top: 4px;
+  color: var(--danger-wine) !important;
+  font-size: 9.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+}
+
+/* La ficha de otra integrante reusa la rejilla del perfil propio, que el
+ * prototipo solo definió dentro de `#perfil`. */
+#perfil-integrante .profile-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+#perfil-integrante .profile-edit-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #4b413c;
+  font: 800 8px/1.2 var(--sans);
+  letter-spacing: 0.02em;
+}
+
+#perfil-integrante .profile-edit-grid .form-input {
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+  background: var(--white);
+}
+
+#perfil-integrante .profile-edit-wide {
+  grid-column: 1 / -1;
+}
+
+#perfil-integrante .profile-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+/* Las etiquetas y ayudas del formulario se perdían sobre el papel. */
+#perfil .profile-edit-card p,
+#perfil .profile-edit-grid label,
+#perfil .setting-row span {
+  color: #4b413c !important;
+}
+
+#perfil .profile-edit-grid .form-input {
+  color: var(--ink);
+}
+
+#perfil .profile-edit-actions .mini-btn.primary {
+  background: var(--coral) !important;
+  border-color: var(--coral) !important;
+  color: var(--white) !important;
+}
+
+/* Paleta del círculo. */
+#perfil .profile-color {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 11px 12px;
+}
+
+#perfil .profile-color legend {
+  padding: 0 4px;
+  color: #4b413c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#perfil .profile-color-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#perfil .profile-color-opciones label {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
+#perfil .profile-color-opciones input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#perfil .profile-color-opciones span {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--color-muestra);
+  box-shadow: 0 0 0 1px rgba(36, 21, 46, 0.12);
+}
+
+#perfil .profile-color-opciones input:checked + span {
+  border-color: var(--white);
+  box-shadow: 0 0 0 2px var(--aub);
+}
+
+#perfil .profile-color-opciones small {
+  color: #4b413c;
+  font-size: 9px;
+  font-weight: 600;
 }
 
 /* ------------------------------------------------------------------------ *
@@ -1135,12 +1408,46 @@
   font-weight: 800;
 }
 
-/* El cuerpo del hilo se quedaba en 8.5px grises: mismo criterio que la ficha
- * para el texto chico que se pierde. */
-#comunidad .social-thread-link p {
+/* ------------------------------------------------------------------------ *
+ * Comunidad: jerarquía de cada conversación.
+ *
+ * Manda el título, luego el cuerpo; el nombre y las respuestas pesan igual.
+ * ------------------------------------------------------------------------ */
+#comunidad .community-post-card {
+  padding: 11px 12px !important;
+}
+
+#comunidad .community-post-main > small {
   color: var(--muted) !important;
-  font-size: 10.5px !important;
-  line-height: 1.4 !important;
+  font-size: 11px !important;
+}
+
+#comunidad .social-thread-link {
+  padding: 0 !important;
+}
+
+#comunidad .social-thread-link h3 {
+  margin: 2px 0 3px !important;
+  color: var(--aub) !important;
+  font-size: 15px !important;
+  line-height: 1.2 !important;
+}
+
+#comunidad .social-thread-link p {
+  margin: 0 !important;
+  color: var(--ink) !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+}
+
+#comunidad .social-card-footer {
+  margin-top: 7px !important;
+}
+
+#comunidad .social-replies {
+  padding: 0 !important;
+  font-size: 11px !important;
 }
 
 /* ------------------------------------------------------------------------ *

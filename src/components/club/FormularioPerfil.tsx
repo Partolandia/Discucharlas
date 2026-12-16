@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { guardarPerfil, type Resultado } from "@/app/(integrante)/club/acciones";
+import { ACENTOS, acentoDe } from "@/lib/nombres";
 import type { Perfil } from "@/lib/sesion";
 
 export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
@@ -60,13 +61,13 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
         <label>
           Correo electrónico
           <input
-            className="form-input"
+            className="form-input profile-email-input"
             defaultValue={perfil.email}
             id="profileEditEmail"
             readOnly
             type="email"
           />
-          <small className="club-muted">
+          <small className="profile-email-nota">
             El correo identifica tu cuenta. Para cambiarlo, escríbele a administración.
           </small>
         </label>
@@ -96,16 +97,6 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
           />
         </label>
         <label className="profile-edit-wide">
-          Sobre ti
-          <textarea
-            className="form-input"
-            name="bio"
-            rows={3}
-            maxLength={1000}
-            defaultValue={perfil.bio ?? ""}
-          />
-        </label>
-        <label className="profile-edit-wide">
           Intereses / gustos
           <textarea
             className="form-input"
@@ -118,6 +109,26 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
           />
         </label>
       </div>
+
+      {/* El círculo con tus iniciales te representa en el club y en Comunidad,
+          así que el color lo eliges tú. */}
+      <fieldset className="profile-color">
+        <legend>Color de tu círculo</legend>
+        <div className="profile-color-opciones">
+          {ACENTOS.map((c) => (
+            <label key={c.valor} style={{ ["--color-muestra" as string]: c.valor }}>
+              <input
+                defaultChecked={(perfil.avatar_color ?? acentoDe(perfil.id)) === c.valor}
+                name="color"
+                type="radio"
+                value={c.valor}
+              />
+              <span aria-hidden="true" />
+              <small>{c.nombre}</small>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <label className="setting-row">
         <input
@@ -138,7 +149,7 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
       )}
 
       <div className="profile-edit-actions">
-        <button className="new" id="saveProfileDataBtn" type="submit" disabled={pendiente}>
+        <button className="mini-btn primary" id="saveProfileDataBtn" type="submit" disabled={pendiente}>
           {pendiente ? "Guardando…" : "Guardar cambios"}
         </button>
         <button className="mini-btn" id="resetProfileDataBtn" type="reset" disabled={pendiente}>

@@ -7,6 +7,7 @@ import {
   cerrarCuenta,
   type Resultado,
 } from "@/app/(integrante)/club/acciones";
+import { salir } from "@/app/entrar/acciones";
 
 function Estado({ estado }: { estado: Resultado }) {
   if (!estado.error && !estado.exito) return null;
@@ -76,16 +77,26 @@ export function AjustesCuenta({
         </button>
       </div>
 
+      <form action={salir} className="setting-row">
+        <span>
+          <b>Cerrar mi sesión</b>
+          <small>Salir de Discucharlas en este dispositivo</small>
+        </span>
+        <button className="settings-chevron" type="submit" aria-label="Cerrar mi sesión">
+          ›
+        </button>
+      </form>
+
       <form action={accionCuenta} className="setting-row settings-close-row">
         <span>
-          <b>Cerrar mi cuenta</b>
+          <b>Eliminar mi cuenta</b>
           <small>Podrá recuperarse mediante administración</small>
         </span>
         {confirmarCierre ? (
           <span className="settings-close-confirm">
-            <small>¿Cerrar sesión y suspender esta cuenta?</small>
+            <small>¿Eliminar esta cuenta y cerrar la sesión?</small>
             <button disabled={cerrando} type="submit">
-              {cerrando ? "Cerrando…" : "Sí, cerrar"}
+              {cerrando ? "Eliminando…" : "Sí, eliminar"}
             </button>
             <button disabled={cerrando} onClick={() => setConfirmarCierre(false)} type="button">
               Cancelar
@@ -96,7 +107,7 @@ export function AjustesCuenta({
             className="settings-chevron"
             onClick={() => setConfirmarCierre(true)}
             type="button"
-            aria-label="Cerrar mi cuenta"
+            aria-label="Eliminar mi cuenta"
           >
             ›
           </button>

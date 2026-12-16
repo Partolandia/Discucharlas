@@ -101,7 +101,7 @@ export function ControlesDeIngreso({ ingreso }: { ingreso: Ingreso }) {
                 Abrir enlace ↗
               </a>
               {ingreso.estado !== "used" && (
-                <>
+                <div className="entry-more-acciones">
                   <form action={revocar}>
                     <input name="invitacion" type="hidden" value={ingreso.id} />
                     <button data-admin-only="control" disabled={revocando} type="submit">
@@ -114,7 +114,7 @@ export function ControlesDeIngreso({ ingreso }: { ingreso: Ingreso }) {
                       {renovando ? "Un momento…" : "Generar enlace nuevo"}
                     </button>
                   </form>
-                </>
+                </div>
               )}
             </details>
           </div>

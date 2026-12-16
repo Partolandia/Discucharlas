@@ -27,11 +27,13 @@ export default async function Club() {
 
   const activos = [...directorio.values()].filter((i) => i.status === "active");
 
-  // Quien mira va primero, como en el prototipo; el resto por nombre.
+  // Quien mira va primero; el resto en orden alfabético por nombre completo.
+  const alfabetico = (i: (typeof activos)[number]) =>
+    [i.first_name, i.last_name].filter(Boolean).join(" ").trim();
   activos.sort((a, b) => {
     if (a.id === perfil.id) return -1;
     if (b.id === perfil.id) return 1;
-    return (a.first_name ?? "").localeCompare(b.first_name ?? "", "es");
+    return alfabetico(a).localeCompare(alfabetico(b), "es");
   });
 
   const integrantes: IntegranteFila[] = activos.map((i) => {
@@ -44,7 +46,7 @@ export default async function Club() {
       id: i.id,
       nombre: i.first_name ?? nombre,
       iniciales: iniciales(nombre),
-      acento: acentoDe(i.id),
+      acento: acentoDe(i.id, i.avatar_color),
       epigrafe: esMio
         ? esAdmin
           ? "TU PERFIL · ADMINISTRADOR"
@@ -53,7 +55,7 @@ export default async function Club() {
           ? "ADMINISTRADOR"
           : "INTEGRANTE",
       detalle: esMio
-        ? "Ver y editar perfil"
+        ? "VER Y EDITAR PERFIL"
         : `${vino} ${vino === 1 ? "Discucharla" : "Discucharlas"} · Ver perfil`,
       esMio,
     };

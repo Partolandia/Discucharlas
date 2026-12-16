@@ -3,6 +3,7 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { exigirIntegrante } from "@/lib/sesion";
 import { directorioDelClub } from "@/lib/club";
 import { Avatar } from "@/components/club/Avatar";
+import { FichaDeIntegrante } from "@/components/club/FichaDeIntegrante";
 import { Backline } from "@/components/prototipo/Backline";
 
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -13,7 +14,8 @@ export default async function PerfilDeIntegrante({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  await exigirIntegrante();
+  const perfil = await exigirIntegrante();
+  const esAdmin = perfil.role === "admin";
 
   const supabase = await crearClienteServidor();
   const [directorio, asistencias] = await Promise.all([
@@ -32,7 +34,7 @@ export default async function PerfilDeIntegrante({
       <Backline a="/club" texto="Volver al Club" />
 
       <header className="member-profile-hero">
-        <Avatar id={integrante.id} nombre={nombre} tamano={72} />
+        <Avatar color={integrante.avatar_color} id={integrante.id} nombre={nombre} tamano={72} />
         <p className="member-profile-role">
           Integrante{integrante.role === "admin" && " · Administradora"}
         </p>
@@ -49,20 +51,24 @@ export default async function PerfilDeIntegrante({
         </section>
       )}
 
-      {integrante.interests && (
-        <section className="content-card member-profile-card">
-          <h2>Le interesa</h2>
-          <p>{integrante.interests}</p>
-        </section>
-      )}
+      {esAdmin ? (
+        <FichaDeIntegrante integrante={integrante} />
+      ) : (
+        <>
+          <section className="content-card member-profile-card">
+            <h2>Le interesa</h2>
+            <p>{integrante.interests || "Todavía no lo ha escrito."}</p>
+          </section>
 
-      {integrante.birthday_day && integrante.birthday_month && (
-        <section className="content-card member-profile-card">
-          <h2>Cumple</h2>
-          <p>
-            {integrante.birthday_day} de {MESES[integrante.birthday_month - 1]}
-          </p>
-        </section>
+          <section className="content-card member-profile-card">
+            <h2>Cumple</h2>
+            <p>
+              {integrante.birthday_day && integrante.birthday_month
+                ? `${integrante.birthday_day} de ${MESES[integrante.birthday_month - 1]}`
+                : "Todavía no lo ha escrito."}
+            </p>
+          </section>
+        </>
       )}
     </section>
   );

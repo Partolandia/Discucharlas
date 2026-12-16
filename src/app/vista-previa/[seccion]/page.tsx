@@ -92,6 +92,7 @@ export default async function VistaPrevia({
             {
               id: "a",
               iniciales: "MJ",
+              color: "#8e79ad",
               cuando: "Hace 1 hora",
               titulo: "¿Qué están escuchando esta semana?",
               autor: "Majo",
@@ -103,6 +104,7 @@ export default async function VistaPrevia({
             {
               id: "b",
               iniciales: "TS",
+              color: "#c98389",
               cuando: "Ayer",
               titulo: "Libro que salió en la última sesión",
               autor: "Tessie",

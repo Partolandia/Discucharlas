@@ -7,6 +7,8 @@ import { BotonCorazon } from "@/components/comunidad/BotonCorazon";
 export type HiloComunidad = {
   id: string;
   iniciales: string;
+  /** Color que eligió quien abrió la conversación. */
+  color: string;
   cuando: string;
   titulo: string;
   autor: string;
@@ -68,7 +70,9 @@ export function PantallaComunidad({ hilos }: { hilos: HiloComunidad[] }) {
         ) : (
           hilos.map((h) => (
             <article key={h.id} className="community-post-card social-feed-card">
-              <span className="community-avatar">{h.iniciales}</span>
+              <span className="community-avatar" style={{ background: h.color }}>
+                {h.iniciales}
+              </span>
               <div className="community-post-main">
                 <small>
                   {h.autor} · {h.cuando}

@@ -84,13 +84,13 @@ export function Aportes({
           maxLength={500}
           placeholder="Por ejemplo: hielo y vasos"
         />
-        <div aria-live="polite">
+        <div aria-live="polite" className="bring-otros">
           {otros.length === 0 ? (
             <p className="club-muted">Todavía no hay otras aportaciones.</p>
           ) : (
             otros.map((o) => (
-              <p key={`${o.nombre}-${o.detalle}`} className="club-muted">
-                {o.nombre}: {o.detalle}
+              <p key={`${o.nombre}-${o.detalle}`}>
+                <b>{o.nombre}:</b> {o.detalle}
               </p>
             ))
           )}

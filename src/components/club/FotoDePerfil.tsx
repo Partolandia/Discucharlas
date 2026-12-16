@@ -22,13 +22,15 @@ export function FotoDePerfil({ tieneFoto }: { tieneFoto: boolean }) {
         }}
       />
 
+      {/* Son enlaces y no botones: encima de la foto la tapaban, y debajo un
+          botón sólido pesa más que la imagen. */}
       <button
         disabled={pendiente}
         id="changeProfilePhotoBtn"
         type="button"
         onClick={() => archivo.current?.click()}
       >
-        Cambiar foto
+        Cambiar imagen
       </button>
 
       <button
@@ -40,7 +42,7 @@ export function FotoDePerfil({ tieneFoto }: { tieneFoto: boolean }) {
         type="submit"
         value="1"
       >
-        Quitar foto
+        Quitar imagen
       </button>
 
       {(estado.error ?? estado.exito) && (

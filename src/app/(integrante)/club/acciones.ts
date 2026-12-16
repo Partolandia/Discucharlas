@@ -48,11 +48,19 @@ const perfilEditable = z.object({
   nombre: z.string().trim().min(1, "Tu nombre no puede quedar vacío.").max(80),
   apellido: z.string().trim().max(80),
   telefono: z.string().trim().max(40),
-  bio: z.string().trim().max(1000),
   intereses: z.string().trim().max(1000),
   dia: z.union([z.coerce.number().int().min(1).max(31), z.literal("")]),
   mes: z.union([z.coerce.number().int().min(1).max(12), z.literal("")]),
+  color: z.union([z.string().regex(/^#[0-9a-fA-F]{6}$/), z.literal("")]),
   avisos: z.enum(["si", "no"]),
+});
+
+const perfilDeOtra = perfilEditable.pick({
+  nombre: true,
+  apellido: true,
+  intereses: true,
+  dia: true,
+  mes: true,
 });
 
 export async function guardarPerfil(_previo: Resultado, datos: FormData): Promise<Resultado> {
@@ -61,10 +69,10 @@ export async function guardarPerfil(_previo: Resultado, datos: FormData): Promis
     nombre: datos.get("nombre"),
     apellido: datos.get("apellido") ?? "",
     telefono: datos.get("telefono") ?? "",
-    bio: datos.get("bio") ?? "",
     intereses: datos.get("intereses") ?? "",
     dia: datos.get("dia") || "",
     mes: datos.get("mes") || "",
+    color: datos.get("color") ?? "",
     avisos: datos.get("avisos") === "si" ? "si" : "no",
   });
   if (!leido.success) return { error: leido.error.issues[0].message };
@@ -78,7 +86,6 @@ export async function guardarPerfil(_previo: Resultado, datos: FormData): Promis
       first_name: leido.data.nombre,
       last_name: leido.data.apellido,
       phone: leido.data.telefono || null,
-      bio: leido.data.bio || null,
       interests: leido.data.intereses || null,
       birthday_day: leido.data.dia === "" ? null : leido.data.dia,
       birthday_month: leido.data.mes === "" ? null : leido.data.mes,
@@ -87,9 +94,66 @@ export async function guardarPerfil(_previo: Resultado, datos: FormData): Promis
     .eq("id", perfil.id);
 
   if (error) return { error: "No se pudo guardar tu perfil." };
+
+  // El color va aparte: si la migración que crea la columna todavía no está
+  // aplicada, el resto del perfil ya quedó guardado.
+  if (leido.data.color) {
+    const { error: fallo } = await supabase
+      .from("profiles")
+      .update({ avatar_color: leido.data.color })
+      .eq("id", perfil.id);
+    if (fallo) {
+      return { error: "Se guardó tu perfil, pero el color todavía no está disponible." };
+    }
+  }
+
   revalidatePath("/perfil");
   revalidatePath("/club");
+  revalidatePath("/comunidad");
   return { exito: "Perfil guardado." };
+}
+
+/**
+ * Administración completa la ficha de otra integrante. La base ya lo permite
+ * (`profiles_update_self_or_admin`), pero el permiso se vuelve a comprobar
+ * aquí: la UI nunca es la que autoriza.
+ */
+export async function guardarPerfilDeOtra(
+  _previo: Resultado,
+  datos: FormData
+): Promise<Resultado> {
+  const perfil = await exigirIntegrante();
+  if (perfil.role !== "admin") return { error: "Solo administración puede editar otras fichas." };
+
+  const id = String(datos.get("integrante") ?? "");
+  if (!id) return { error: "No se sabe de quién es la ficha." };
+
+  const leido = perfilDeOtra.safeParse({
+    nombre: datos.get("nombre"),
+    apellido: datos.get("apellido") ?? "",
+    intereses: datos.get("intereses") ?? "",
+    dia: datos.get("dia") || "",
+    mes: datos.get("mes") || "",
+  });
+  if (!leido.success) return { error: leido.error.issues[0].message };
+
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      first_name: leido.data.nombre,
+      last_name: leido.data.apellido,
+      interests: leido.data.intereses || null,
+      birthday_day: leido.data.dia === "" ? null : leido.data.dia,
+      birthday_month: leido.data.mes === "" ? null : leido.data.mes,
+    })
+    .eq("id", id);
+
+  if (error) return { error: "No se pudo guardar la ficha." };
+
+  revalidatePath("/club");
+  revalidatePath(`/club/${id}`);
+  return { exito: "Ficha guardada." };
 }
 
 /**

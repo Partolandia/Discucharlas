@@ -23,7 +23,7 @@ export type PropuestaDelBanco = {
 };
 
 /** Cada botón del panel abre su herramienta; ninguna se ve hasta pedirla. */
-type Herramienta = "cerrar" | "modificar" | "crear" | null;
+type Herramienta = "cerrar" | "modificar" | "crear" | "reabrir" | null;
 
 /**
  * `#clubAdminTools` del prototipo v2: todo lo que administración puede hacer
@@ -69,12 +69,12 @@ export function HerramientasVotacion({
 
       <div className="vote-admin-buttons">
         <button
-          className={`vote-admin-button${herramienta === "cerrar" ? " activo" : ""}`}
-          disabled={!abierta}
-          onClick={() => abrir("cerrar")}
+          className={`vote-admin-button${herramienta === "crear" ? " activo" : ""}`}
+          disabled={!puedeCrear}
+          onClick={() => abrir("crear")}
           type="button"
         >
-          Cerrar votación
+          Crear votación
         </button>
         <button
           className={`vote-admin-button${herramienta === "modificar" ? " activo" : ""}`}
@@ -85,12 +85,20 @@ export function HerramientasVotacion({
           Modificar votación actual
         </button>
         <button
-          className={`vote-admin-button${herramienta === "crear" ? " activo" : ""}`}
-          disabled={!puedeCrear}
-          onClick={() => abrir("crear")}
+          className={`vote-admin-button${herramienta === "cerrar" ? " activo" : ""}`}
+          disabled={!abierta}
+          onClick={() => abrir("cerrar")}
           type="button"
         >
-          Crear votación
+          Cerrar votación
+        </button>
+        <button
+          className={`vote-admin-button${herramienta === "reabrir" ? " activo" : ""}`}
+          disabled={!cerrada}
+          onClick={() => abrir("reabrir")}
+          type="button"
+        >
+          Reabrir votación
         </button>
         {hayGanador ? (
           <Link className="vote-admin-button" href="/admin/discucharlas">
@@ -180,7 +188,7 @@ export function HerramientasVotacion({
         </div>
       )}
 
-      {cerrada && ronda && herramienta === null && (
+      {herramienta === "reabrir" && cerrada && ronda && (
         <div className="club-panel" id="clubWinnerAdmin" data-admin-only="panel">
           <FormularioAccion
             accion={fijarGanadora}

@@ -2,7 +2,7 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { exigirIntegrante } from "@/lib/sesion";
 import { directorioDelClub, nombreDe } from "@/lib/club";
 import { hace } from "@/lib/fechas";
-import { iniciales } from "@/lib/nombres";
+import { iniciales, acentoDe } from "@/lib/nombres";
 import { PantallaComunidad, type HiloComunidad } from "@/components/prototipo/PantallaComunidad";
 
 export const metadata = { title: "Comunidad" };
@@ -48,6 +48,7 @@ export default async function Comunidad() {
     return {
       id: h.id,
       iniciales: iniciales(autor),
+      color: acentoDe(h.user_id ?? "", directorio.get(h.user_id ?? "")?.avatar_color),
       cuando: hace(h.created_at),
       titulo: h.title ?? "Conversación",
       autor: autor.split(" ")[0],
