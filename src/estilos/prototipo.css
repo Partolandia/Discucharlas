@@ -1023,6 +1023,20 @@
   cursor: pointer;
 }
 
+/*
+ * En la lista de fichas los botones competían por el ancho con el título y lo
+ * partían en una palabra por renglón. Van debajo, en su propia fila.
+ */
+#crear .member-admin-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#crear .member-admin-actions {
+  justify-content: flex-start;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+
 /* ------------------------------------------------------------------------ *
  * Crear ficha: relevo de la Discucharla que ya era la próxima.
  * ------------------------------------------------------------------------ */
