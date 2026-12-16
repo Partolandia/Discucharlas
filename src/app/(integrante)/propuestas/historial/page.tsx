@@ -1,11 +1,11 @@
 import { crearClienteServidor } from "@/lib/supabase/servidor";
-import { exigirIntegrante } from "@/lib/sesion";
+import { exigirIntegrante, esAdministradora } from "@/lib/sesion";
 import { PantallaHistorialVotaciones } from "@/components/prototipo/PantallaHistorialVotaciones";
 
 export const metadata = { title: "Historial de votaciones" };
 
 export default async function HistorialDeVotaciones() {
-  await exigirIntegrante();
+  const perfil = await exigirIntegrante();
   const supabase = await crearClienteServidor();
 
   const { data: rondas } = await supabase
@@ -33,7 +33,9 @@ export default async function HistorialDeVotaciones() {
           new Date(r.closed_at ?? r.created_at),
         ),
         ganador: (r.winning_proposal_id && titulos.get(r.winning_proposal_id)) || "Por confirmar",
+        tieneGanador: Boolean(r.winning_proposal_id),
       }))}
+      esAdmin={esAdministradora(perfil)}
     />
   );
 }

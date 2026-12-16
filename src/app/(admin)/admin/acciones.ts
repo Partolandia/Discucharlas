@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { crearClienteAdministrador } from "@/lib/supabase/administrador";
@@ -618,6 +619,18 @@ export async function guardarVotacion(_previo: Resultado, datos: FormData): Prom
     .eq("status", "open");
   if (error) return { error: "No se pudo guardar la votación." };
 
+  // Reiniciar es borrar todas las candidaturas antes de volver a ponerlas:
+  // `votes` cuelga de `voting_candidates` en cascada, así que los votos se van
+  // con ellas y la votación vuelve a ceros.
+  const reiniciar = datos.get("modo") === "reiniciar";
+  if (reiniciar) {
+    const { error: borrado } = await supabase
+      .from("voting_candidates")
+      .delete()
+      .eq("voting_round_id", leido.data.ronda);
+    if (borrado) return { error: "No se pudieron reiniciar los votos." };
+  }
+
   const problema = await sincronizarCandidaturas(
     supabase,
     leido.data.ronda,
@@ -628,7 +641,9 @@ export async function guardarVotacion(_previo: Resultado, datos: FormData): Prom
 
   revalidatePath("/admin/votacion");
   revalidatePath("/propuestas");
-  return { exito: "Votación actualizada." };
+  return {
+    exito: reiniciar ? "Votación actualizada y votos en ceros." : "Votación actualizada.",
+  };
 }
 
 const cierre = z.object({
@@ -657,7 +672,9 @@ export async function cerrarRonda(_previo: Resultado, datos: FormData): Promise<
 
   revalidatePath("/admin/votacion");
   revalidatePath("/propuestas");
-  return { exito: "Votación cerrada. Ya puedes crear la discucharla con el episodio ganador." };
+  // Cerrar es el final del trámite: en vez de dejar a quien administra al pie
+  // del panel, devuelve la vista a Propuestas ya con la votación cerrada.
+  redirect("/propuestas");
 }
 
 /**

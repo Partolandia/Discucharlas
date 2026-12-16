@@ -7,10 +7,17 @@ export type RondaCerrada = {
   titulo: string;
   cerrada: string;
   ganador: string;
+  tieneGanador: boolean;
 };
 
 /** Pantalla "Historial de votaciones" del prototipo v2. */
-export function PantallaHistorialVotaciones({ rondas }: { rondas: RondaCerrada[] }) {
+export function PantallaHistorialVotaciones({
+  rondas,
+  esAdmin,
+}: {
+  rondas: RondaCerrada[];
+  esAdmin: boolean;
+}) {
   const router = useRouter();
 
   return (
@@ -35,12 +42,24 @@ export function PantallaHistorialVotaciones({ rondas }: { rondas: RondaCerrada[]
               <p>
                 <b>Episodio elegido:</b> {r.ganador}
               </p>
-              <button
-                className="club-button"
-                onClick={() => router.push(`/propuestas/votar?ronda=${encodeURIComponent(r.id)}`)}
-              >
-                Ver resultados →
-              </button>
+              <div className="club-history-actions">
+                <button
+                  className="club-button"
+                  onClick={() => router.push(`/propuestas/votar?ronda=${encodeURIComponent(r.id)}`)}
+                >
+                  Ver resultados →
+                </button>
+                {/* Crear la ficha del ganador también se puede desde aquí, sin
+                    pasar por el desplegable de la votación. */}
+                {esAdmin && r.tieneGanador && (
+                  <button
+                    className="club-button coral"
+                    onClick={() => router.push("/admin/discucharlas")}
+                  >
+                    Crear ficha del podcast ganador
+                  </button>
+                )}
+              </div>
             </article>
           ))
         )}

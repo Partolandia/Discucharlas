@@ -91,6 +91,18 @@ export async function BloqueVotacion({
       : Promise.resolve({ data: [] }),
   ]);
 
+  // Solo se puede crear la ficha del ganador si alguna votación ya cerró con
+  // un episodio elegido; si no, ese botón se queda en gris.
+  const { data: ultimaGanadora } = esAdmin
+    ? await supabase
+        .from("voting_rounds")
+        .select("id")
+        .eq("status", "closed")
+        .not("winning_proposal_id", "is", null)
+        .limit(1)
+        .maybeSingle()
+    : { data: null };
+
   const ids = (candidatas.data ?? []).map((c) => c.proposal_id);
   const opciones = (candidatas.data ?? [])
     .map((c) => c.podcast_proposals)
@@ -141,28 +153,8 @@ export async function BloqueVotacion({
             </span>
             <h2 id="clubVotingHeadline">{ronda?.title ?? "Pronto elegiremos qué escuchar"}</h2>
             <p id="clubVotingDescription">{descripcion}</p>
-            {/* La boleta se muestra justo debajo del resumen, como en el
-                prototipo: no hace falta un botón redundante para llegar a
-                ella. El panel solo existe cuando sí contiene una acción. */}
-            {esAdmin && (abierta || borrador || !ronda) && (
-              <div className="club-actions" data-admin-only="panel" id="clubHeroAdmin">
-                {abierta && (
-                  <a className="club-button secondary" href="#clubAdminTools" id="clubHeroClose">
-                    Cerrar votación
-                  </a>
-                )}
-                {(abierta || borrador) && (
-                  <a className="club-button secondary" href="#clubAdminTools" id="clubHeroEdit">
-                    Modificar votación actual
-                  </a>
-                )}
-                {!ronda && (
-                  <a className="club-button secondary" href="#clubAdminTools" id="clubHeroNew">
-                    Crear nueva votación
-                  </a>
-                )}
-              </div>
-            )}
+            {/* Las acciones de administración viven solo en el desplegable de
+                abajo: repetirlas aquí partía en dos el hilo de la votación. */}
           </article>
 
           <p className="club-muted" id="clubVoteHelp">
@@ -220,6 +212,7 @@ export async function BloqueVotacion({
             candidatas={ids}
             votos={votos}
             titulos={titulos}
+            hayGanador={Boolean(ultimaGanadora)}
           />
         )}
       </div>

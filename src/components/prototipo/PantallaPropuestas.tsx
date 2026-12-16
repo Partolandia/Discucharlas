@@ -26,10 +26,12 @@ export function PantallaPropuestas({
         <p>Propón podcasts, participa en las votaciones y consulta los resultados.</p>
       </header>
 
+      <h2 className="club-section-title">1. PROPUESTAS</h2>
+
       <section className="club-panel club-proposals-summary">
-        <h2 className="club-section-title">1. PROPUESTAS</h2>
         <p id="clubProposalSummary">
-          Actualmente hay {propuestas} {propuestas === 1 ? "propuesta activa" : "propuestas activas"}
+          Actualmente hay <b>{propuestas}</b>{" "}
+          {propuestas === 1 ? "propuesta activa" : "propuestas activas"}
         </p>
         <button
           className="club-button"

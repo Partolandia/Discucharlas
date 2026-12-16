@@ -985,6 +985,156 @@
   white-space: nowrap !important;
 }
 
+/* ------------------------------------------------------------------------ *
+ * Encabezados de sección: los subtítulos se perdían contra el beige.
+ * ------------------------------------------------------------------------ */
+.club-proposals-header p,
+.community-art-head p,
+.calendar-art-head p,
+.club-photo-head p,
+.admin-landing-hero p,
+#crear .editorial-head-copy p,
+#archivo-admin .editorial-head-copy p {
+  color: #4b413c !important;
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+}
+
+/* Los que van sobre morado se aclaran, como ya se hizo en el historial. */
+.guide-page-head p {
+  color: rgb(250, 245, 252) !important;
+  font-size: 10.5px !important;
+}
+
+/* ------------------------------------------------------------------------ *
+ * Propuestas: resumen del banco en una sola línea.
+ * ------------------------------------------------------------------------ */
+.club-proposals-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px !important;
+}
+
+.club-proposals-summary p {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+}
+
+.club-proposals-summary p b {
+  color: var(--coral);
+  font-weight: 800;
+}
+
+.club-proposals-summary .club-button {
+  flex: 0 0 auto;
+  min-height: 36px !important;
+  padding: 9px 12px !important;
+  font-size: 11px !important;
+}
+
+/* ------------------------------------------------------------------------ *
+ * Administrar votación: un botón por herramienta, nada abierto de más.
+ * ------------------------------------------------------------------------ */
+#clubAdminTools .vote-admin-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 2px 0 12px;
+}
+
+#clubAdminTools .vote-admin-button {
+  flex: 0 1 auto;
+  min-height: 34px;
+  border: 1.5px solid var(--admin-accent);
+  border-radius: 999px;
+  padding: 8px 13px;
+  background: var(--white);
+  color: var(--admin-accent-dark);
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* La herramienta abierta se queda marcada mientras se usa. */
+#clubAdminTools .vote-admin-button.activo {
+  border-color: var(--admin-accent-dark);
+  background: var(--admin-accent-dark);
+  color: var(--white);
+}
+
+#clubAdminTools .vote-admin-button:disabled {
+  border-color: rgb(206, 201, 199);
+  background: rgb(240, 238, 236);
+  color: rgb(146, 139, 142);
+  cursor: default;
+}
+
+#clubAdminTools .club-panel {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+/* Dentro de un desplegable que ya dice "Administrar votación" la pestaña de
+ * ADMINISTRADOR de cada panel solo repite. */
+.disc-admin-view #clubAdminTools [data-admin-only="panel"]::after {
+  display: none !important;
+}
+
+#clubAdminTools .club-edit-warning {
+  font-size: 10.5px;
+  line-height: 1.4;
+  padding: 9px 11px;
+}
+
+/* El rótulo del título iba despegado de su campo. */
+#clubAdminTools .vote-builder-field .club-label {
+  margin: 4px 0 5px;
+}
+
+/* No es un rótulo de sección sino una pregunta, así que no va en versalitas. */
+#clubAdminTools .vote-builder-question {
+  margin: 14px 0 2px;
+  color: var(--aub);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#clubAdminTools .vote-builder-actions {
+  display: flex;
+  gap: 8px;
+}
+
+#clubAdminTools .vote-builder-actions .club-button {
+  flex: 1 1 0;
+}
+
+/* ------------------------------------------------------------------------ *
+ * Historial de votaciones: crear la ficha del ganador desde la tarjeta.
+ * ------------------------------------------------------------------------ */
+.club-history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.club-history-actions .club-button {
+  flex: 1 1 auto;
+  min-height: 38px !important;
+  padding: 9px 12px !important;
+  font-size: 11px !important;
+}
+
+.club-button.coral {
+  background: var(--coral) !important;
+  color: var(--white) !important;
+  font-weight: 800;
+}
+
 /* El cuerpo del hilo se quedaba en 8.5px grises: mismo criterio que la ficha
  * para el texto chico que se pierde. */
 #comunidad .social-thread-link p {
@@ -1009,9 +1159,19 @@
  * Crear ficha no filtra nada, así que se separa de las pestañas y se queda en
  * coral, a la derecha, donde sobraba espacio.
  */
+#archivo .archive-tabs-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#archivo .archive-tabs-row #archiveTabs {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 #archivo .archive-new-ficha {
   flex: 0 0 auto;
-  margin-left: auto;
   border: 1px solid var(--coral) !important;
   border-radius: 999px;
   padding: 7px 12px;
@@ -1032,9 +1192,81 @@
 }
 
 #crear .member-admin-actions {
-  justify-content: flex-start;
+  justify-content: flex-end;
   padding-top: 9px;
   border-top: 1px solid var(--line);
+}
+
+/* Los tres comparten forma: "Cancelar" venía rectangular por ser una acción
+ * delicada, pero en una fila de tres se nota como un error. */
+#crear .member-admin-actions .mini-btn {
+  min-height: 32px;
+  border-radius: 999px !important;
+  padding: 8px 12px;
+  font-size: 9.5px;
+}
+
+/* La confirmación ocupa toda la fila; si no, se encima con los otros botones. */
+#crear .member-admin-actions form:has(.confirm-box) {
+  flex: 1 1 100%;
+}
+
+/* El subtítulo de cada paso iba en 8px grises sobre beige. */
+#crear .create-status-note small {
+  color: #4b413c;
+  font-size: 10px;
+}
+
+#crear .cloud-date-hint,
+#crear .field-help {
+  color: #4b413c !important;
+  font-size: 10px !important;
+}
+
+/* El 02 era dorado y rompía la secuencia con el 01 y el 03. */
+#crear .create-status-note-second > span {
+  background: var(--admin-accent) !important;
+  color: var(--white) !important;
+}
+
+/* Guardar ficha no necesita ocupar el ancho entero ni 44px de alto. */
+#crear #saveSessionBtn.create-save-primary {
+  display: block;
+  width: fit-content !important;
+  min-height: 38px !important;
+  margin: 6px auto 16px !important;
+  padding: 10px 26px !important;
+  font-size: 12px !important;
+}
+
+/* ------------------------------------------------------------------------ *
+ * Confirmación en dos pasos: antes heredaba el recuadro de panel y se
+ * encimaba con lo que tuviera al lado.
+ * ------------------------------------------------------------------------ */
+.confirm-box {
+  display: grid;
+  gap: 9px;
+  justify-items: start;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 12px;
+  background: var(--white);
+}
+
+.confirm-box > small {
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.confirm-box-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.confirm-box-actions .mini-btn.danger {
+  color: var(--white) !important;
 }
 
 /* ------------------------------------------------------------------------ *

@@ -48,9 +48,9 @@ export function BotonAccion({
       ))}
 
       {confirmacion && confirmando ? (
-        <span className="club-panel">
+        <span className="confirm-box">
           <small>{confirmacion}</small>
-          <span className="admin-actions">
+          <span className="confirm-box-actions">
             <button className="mini-btn danger" type="submit" disabled={pendiente}>
               Sí, hazlo
             </button>

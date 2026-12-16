@@ -26,6 +26,9 @@ const FILTROS = [
   { id: "cancelled", texto: "Canceladas" },
 ] as const;
 
+/** Las borradoras solo existen para administración, igual que en RLS. */
+const FILTRO_BORRADOR = { id: "draft", texto: "Borradores" } as const;
+
 /** Pantalla "Historial de Discucharlas" del prototipo v2. */
 export function PantallaArchivo({
   fichas,
@@ -54,17 +57,21 @@ export function PantallaArchivo({
         </div>
       </header>
 
-      <div className="archive-tabs archive-tabs-editorial" id="archiveTabs">
-        {FILTROS.map((f) => (
-          <button
-            key={f.id}
-            className={filtro === f.id ? "active" : undefined}
-            data-filter={f.id}
-            onClick={() => setFiltro(f.id)}
-          >
-            {f.texto}
-          </button>
-        ))}
+      {/* Crear queda fuera de la fila que se desplaza: los filtros pueden
+          crecer, pero el botón tiene que seguir a la vista. */}
+      <div className="archive-tabs-row">
+        <div className="archive-tabs archive-tabs-editorial" id="archiveTabs">
+          {[...FILTROS, ...(esAdmin ? [FILTRO_BORRADOR] : [])].map((f) => (
+            <button
+              key={f.id}
+              className={filtro === f.id ? "active" : undefined}
+              data-filter={f.id}
+              onClick={() => setFiltro(f.id)}
+            >
+              {f.texto}
+            </button>
+          ))}
+        </div>
 
         {/*
          * Hasta ahora una ficha solo nacía de una votación ganada. Cuando nadie
