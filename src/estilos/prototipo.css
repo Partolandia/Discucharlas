@@ -985,6 +985,14 @@
   white-space: nowrap !important;
 }
 
+/* El cuerpo del hilo se quedaba en 8.5px grises: mismo criterio que la ficha
+ * para el texto chico que se pierde. */
+#comunidad .social-thread-link p {
+  color: var(--muted) !important;
+  font-size: 10.5px !important;
+  line-height: 1.4 !important;
+}
+
 /* ------------------------------------------------------------------------ *
  * Historial de Discucharlas.
  * ------------------------------------------------------------------------ */
