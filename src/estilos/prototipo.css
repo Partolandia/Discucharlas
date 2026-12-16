@@ -102,11 +102,16 @@
   padding: 11px 12px;
 }
 
-/* La ficha replica los cuatro accesos de portada del prototipo. Dos de ellos
+/* La ficha replica los cuatro accesos de portada del prototipo. Varios de ellos
  * son formularios para que la subida y la eliminación sigan autorizándose en
  * el servidor, sin alterar la retícula compacta de los botones. */
 #sesion .session-cover-admin-actions > form {
   display: contents;
+}
+
+/* Restablecer es el quinto botón: ocupa su propio renglón bajo la retícula. */
+#sesion .session-cover-admin-actions .session-cover-restore {
+  grid-column: 1 / -1 !important;
 }
 
 #sesion .session-cover-admin-actions .session-admin-button {
@@ -165,7 +170,7 @@
 }
 
 /* Ajustes editoriales de los tres paneles administrativos de la ficha. */
-#sesion :is(.session-restore-admin, .session-cover-admin, .session-details-admin, .session-state)[data-admin-only="panel"] {
+#sesion :is(.session-cover-admin, .session-details-admin, .session-state)[data-admin-only="panel"] {
   margin: 22px 4px 18px !important;
   padding: 27px 15px 15px !important;
 }
@@ -202,18 +207,6 @@
 }
 
 #sesion .session-cover-admin-actions :is(button, .session-admin-button) {
-  min-height: 42px;
-  font-weight: 800 !important;
-}
-
-#sesion .session-restore-admin {
-  display: grid !important;
-  justify-items: center;
-  gap: 8px;
-  text-align: center;
-}
-
-#sesion .session-restore-admin .session-admin-button {
   min-height: 42px;
   font-weight: 800 !important;
 }

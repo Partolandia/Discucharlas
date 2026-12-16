@@ -144,6 +144,7 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
             fin: sesion.end_time,
             lugar: sesion.place,
             estado,
+            portada: sesion.image_path,
             puedeRestaurarPortada: portadaDifiereDeBaseline({
               image_path: sesion.image_path,
               focus_x: sesion.focus_x,
