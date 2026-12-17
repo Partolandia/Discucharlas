@@ -101,9 +101,20 @@
 }
 
 /*
- * El enlace de regreso y el banner de la pantalla casi se tocan: el hueco de
- * antes era de una franja que ya no está.
+ * El enlace de regreso ocupaba 56px para un renglón de texto. Se aprieta en
+ * todas las pantallas: lo que sigue es siempre el banner del lugar, y el aire
+ * de arriba lo pone la barra de navegación.
  */
+.phone > .page > .backline.backline-link {
+  min-height: 0 !important;
+  padding: 4px 0 5px !important;
+}
+
+.phone > .page > .backline.backline-link button {
+  padding: 0 2px !important;
+  font-size: 17px !important;
+}
+
 .disc-admin-view [data-admin-page="true"] > .backline {
   min-height: 0 !important;
   margin-top: 0 !important;
