@@ -214,8 +214,10 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
         {materiales.data && materiales.data.length > 0 ? (
           <ul className="session-material-list">
             {materiales.data.map((m) => (
-              <li key={m.id}>
+              <li className={m.type === "image" ? "material-imagen" : undefined} key={m.id}>
                 <a href={m.url_or_path} target="_blank" rel="noopener noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {m.type === "image" && <img alt="" src={m.url_or_path} />}
                   {m.title}
                 </a>
                 <small> · {nombreDe(directorio, m.user_id)}</small>

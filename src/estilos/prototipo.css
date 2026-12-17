@@ -1397,6 +1397,41 @@
   line-height: 1.35;
 }
 
+/* Subir imagen entre los materiales: el input real se esconde y manda la
+ * pastilla, como en las fotos del evento. */
+#sesion .media-upload input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#sesion .media-upload label {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#sesion .material-imagen a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#sesion .material-imagen img {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
 #sesion .session-photos-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
