@@ -14,7 +14,9 @@ export function Aviso({
   return (
     <p
       role={tono === "error" ? "alert" : "status"}
-      className={`rounded-[var(--radius-suave)] border px-4 py-3 text-[15px] leading-relaxed ${estilos}`}
+      // Letra chica y en negritas: el aviso acompaña al formulario, no compite
+      // con él, y el margen evita que se pegue al botón que lo provocó.
+      className={`my-2 rounded-[var(--radius-suave)] border px-3 py-2 text-[12px] font-bold leading-snug ${estilos}`}
     >
       {children}
     </p>

@@ -78,7 +78,8 @@ export default async function SolicitarIntegrante() {
         </p>
         <p>
           <b>3.</b> Al aprobar la propuesta, administración generará un enlace único para crear la
-          cuenta y te lo podrá compartir.
+          cuenta; se lo puede enviar por correo (en caso de que lo hayas ingresado) o te lo puede
+          compartir a ti por un medio privado como WhatsApp o mail.
         </p>
       </section>
     </section>

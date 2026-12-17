@@ -91,6 +91,19 @@
   grid-row: 4 !important;
 }
 
+/*
+ * El distintivo "Solo administración" de cada pantalla sobra: arriba ya está
+ * la franja administrativa, y el recuadro dejaba un hueco grande antes del
+ * enlace de regreso.
+ */
+.disc-admin-view [data-admin-page="true"]::before {
+  display: none !important;
+}
+
+.disc-admin-view [data-admin-page="true"] > .backline {
+  margin-top: 4px !important;
+}
+
 #club .club-sessions-refresh {
   margin: 14px 0;
   border: 1px solid var(--line);
@@ -700,6 +713,81 @@
   overflow-wrap: anywhere;
 }
 
+/*
+ * Solicitudes cuyo ingreso ya venció: un renglón por persona, con reglas
+ * horizontales en vez de tarjeta, para que ocupen lo mínimo.
+ */
+#accesos .request-inactive {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+#accesos .request-inactive h3 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font: 800 9px/1.2 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#accesos .request-inactive-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#accesos .request-inactive-list li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 0;
+  font-size: 10px;
+}
+
+#accesos .request-inactive-list li b {
+  color: var(--aub);
+  font-size: 11.5px;
+}
+
+#accesos .request-inactive-list li span {
+  color: var(--muted);
+}
+
+#accesos .request-inactive-list form {
+  margin: 0 0 0 auto;
+}
+
+#accesos .request-inactive-list .mini-btn {
+  padding: 4px 10px !important;
+  font-size: 9.5px !important;
+}
+
+/* La pantalla respiraba de más: las tarjetas y los huecos se aprietan. */
+#accesos .content-card {
+  margin-bottom: 12px;
+  padding: 13px;
+}
+
+#accesos .social-request {
+  margin-bottom: 9px;
+  padding: 10px 11px;
+}
+
+#accesos .social-request p {
+  margin: 4px 0;
+}
+
+#accesos .access-section-label {
+  margin: 14px 0 8px;
+}
+
+#accesos .proposal-intro {
+  margin-bottom: 9px;
+}
+
 #accesos .admin-flow {
   overflow: hidden;
 }
@@ -716,6 +804,88 @@
  * confirmación ocupa el ancho completo de la fila para que no se encime con
  * los otros botones.
  */
+/* La lista completa del club cabe de un vistazo: fichas apretadas, dos
+ * renglones por persona y botones chicos. */
+#miembros-admin .member-admin-row {
+  margin-top: 7px !important;
+  padding: 9px 11px !important;
+  gap: 6px;
+}
+
+#miembros-admin .member-admin-nombre {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+}
+
+#miembros-admin .member-admin-nombre b {
+  font: 700 14px/1.2 var(--sans);
+  color: var(--aub);
+}
+
+#miembros-admin .member-admin-yo {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+#miembros-admin .member-attendance-note {
+  margin: 3px 0 0 !important;
+  font-size: 9.5px !important;
+  color: #6c636a !important;
+}
+
+#miembros-admin .proposal-intro {
+  margin-bottom: 6px;
+}
+
+#miembros-admin .member-admin-actions .mini-btn {
+  padding: 5px 10px !important;
+  font-size: 9.5px !important;
+}
+
+/* La lista completa del club cabe de un vistazo: fichas apretadas, dos
+ * renglones por persona y botones chicos. */
+#miembros-admin .member-admin-row {
+  margin-top: 7px !important;
+  padding: 9px 11px !important;
+  gap: 6px;
+}
+
+#miembros-admin .member-admin-nombre {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+}
+
+#miembros-admin .member-admin-nombre b {
+  font: 700 14px/1.2 var(--sans);
+  color: var(--aub);
+}
+
+#miembros-admin .member-admin-yo {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+#miembros-admin .member-attendance-note {
+  margin: 3px 0 0 !important;
+  font-size: 9.5px !important;
+  color: #6c636a !important;
+}
+
+#miembros-admin .proposal-intro {
+  margin-bottom: 6px;
+}
+
+#miembros-admin .member-admin-actions .mini-btn {
+  padding: 5px 10px !important;
+  font-size: 9.5px !important;
+}
+
 #miembros-admin .member-admin-actions {
   min-width: 0;
   align-items: flex-start;
@@ -1102,6 +1272,257 @@
 }
 
 /* ------------------------------------------------------------------------ *
+ * Historial / Excel: cada resumen lleva a su ficha y enseña solo las cifras.
+ * ------------------------------------------------------------------------ */
+#exportar-historial .admin-history-compact-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+#exportar-historial .admin-history-cuando {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 7px;
+  margin: 7px 0 0;
+}
+
+#exportar-historial .admin-history-cuando b {
+  color: var(--admin-accent-dark);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+#exportar-historial .admin-history-cuando span {
+  color: var(--ink);
+  font-size: 11px;
+}
+
+#exportar-historial .admin-history-cifras {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 9px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+#exportar-historial .admin-history-cifras b {
+  display: block;
+  color: var(--muted);
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+#exportar-historial .admin-history-cifras strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--aub);
+  font: 700 20px/1 var(--serif);
+}
+
+/* ------------------------------------------------------------------------ *
+ * Ficha: calificación por rubros, fotos y comentarios.
+ * ------------------------------------------------------------------------ */
+/* El prototipo escondía todas las tarjetas de la ficha y las encendía con sus
+ * guiones. Aquí quien decide qué existe es el servidor, así que se ven. */
+.phone #sesion .session-card {
+  display: block !important;
+}
+
+.phone #sesion .planning-label,
+.phone #sesion .post-label {
+  display: flex !important;
+}
+
+#sesion .rating-average {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 2px 0 10px;
+}
+
+#sesion .rating-average strong {
+  color: var(--aub);
+  font: 700 38px/1 var(--serif);
+}
+
+#sesion .rating-average small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+#sesion .rating-rubro {
+  border-top: 1px solid var(--line);
+  padding: 9px 0 7px;
+}
+
+#sesion .rating-rubro-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#sesion .rating-rubro-head b {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+#sesion .rating-rubro-head span {
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* Cuatro juegos de estrellas en una pantalla de teléfono: más chicas. */
+#sesion .rating-rubro .club-stars {
+  gap: 4px;
+  margin-top: 2px;
+}
+
+#sesion .rating-rubro .club-stars button {
+  padding: 2px 0;
+  font-size: 22px;
+}
+
+#sesion .rating-rubro-nota {
+  display: block;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.35;
+}
+
+#sesion .session-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+
+#sesion .session-photos-grid figure {
+  position: relative;
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  aspect-ratio: 1;
+}
+
+#sesion .session-photos-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#sesion .session-photos-grid form {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+
+#sesion .session-photos-grid form button {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(36, 21, 46, 0.72);
+  color: var(--white);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* El input de archivo se dispara desde la pastilla. */
+#sesion .session-photos-upload {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#sesion .session-photos-upload input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#sesion .session-photos-upload label {
+  display: inline-block;
+  cursor: pointer;
+}
+
+/* El tablero de comentarios: un renglón por persona, nombre y lo que dijo. */
+#sesion .session-comments-list {
+  gap: 0 !important;
+}
+
+#sesion .session-comment {
+  display: flex;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+  padding: 5px 0;
+}
+
+#sesion .session-comment:last-child {
+  border-bottom: 0;
+}
+
+#sesion .session-comment b {
+  flex: 0 0 auto;
+  color: var(--aub);
+  font-size: 11.5px;
+}
+
+#sesion .session-comment p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------------ *
+ * Asistentes de una Discucharla.
+ * ------------------------------------------------------------------------ */
+.session-attendees-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.session-attendees-list li {
+  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+}
+
+.session-attendees-list li:last-child {
+  border-bottom: 0;
+}
+
+.session-attendees-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 8px 0;
+}
+
+.session-attendees-grid .club-option {
+  margin: 0;
+  font-size: 11px;
+}
+
+.session-attendees-actions {
+  display: flex;
+  gap: 7px;
+}
+
+/* ------------------------------------------------------------------------ *
  * Perfil.
  * ------------------------------------------------------------------------ */
 
@@ -1266,17 +1687,18 @@
 .calendar-art-head p,
 .club-photo-head p,
 .admin-landing-hero p,
+.admin-editorial-head .editorial-head-copy p,
 #crear .editorial-head-copy p,
 #archivo-admin .editorial-head-copy p {
   color: #4b413c !important;
-  font-size: 10px !important;
+  font-size: 11.5px !important;
   line-height: 1.4 !important;
 }
 
 /* Los que van sobre morado se aclaran, como ya se hizo en el historial. */
 .guide-page-head p {
   color: rgb(250, 245, 252) !important;
-  font-size: 10.5px !important;
+  font-size: 11.5px !important;
 }
 
 /* ------------------------------------------------------------------------ *
@@ -1417,6 +1839,14 @@
   padding: 11px 12px !important;
 }
 
+/* Cada quien se reconoce por su color, el mismo del Club y su perfil. */
+.phone[data-section="comunidad"] .community-avatar,
+.phone[data-section="comunidad"] #comunidad .community-avatar,
+#hilo .community-avatar {
+  background: var(--acento-persona, var(--community)) !important;
+  color: var(--white) !important;
+}
+
 #comunidad .community-post-main > small {
   color: var(--muted) !important;
   font-size: 11px !important;
@@ -1466,15 +1896,37 @@
  * Crear ficha no filtra nada, así que se separa de las pestañas y se queda en
  * coral, a la derecha, donde sobraba espacio.
  */
+/* Con cinco filtros ya no caben en un renglón: en vez de esconder
+ * "Borradores" detrás de un desplazamiento, la fila baja lo que sobre. */
 #archivo .archive-tabs-row {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 
 #archivo .archive-tabs-row #archiveTabs {
-  flex: 1 1 auto;
-  min-width: 0;
+  display: contents;
+}
+
+#archivo .archive-tabs-row button {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+/* Borradores solo existe para administración: va en aqua, como el resto de
+ * los controles administrativos. */
+#archivo .archive-tabs-editorial button[data-filter="draft"] {
+  border-color: var(--admin-accent) !important;
+  background: var(--admin-tint) !important;
+  color: var(--admin-accent-dark) !important;
+}
+
+#archivo .archive-tabs-editorial button[data-filter="draft"].active {
+  border-color: var(--admin-accent) !important;
+  background: var(--admin-accent) !important;
+  color: var(--white) !important;
 }
 
 #archivo .archive-new-ficha {

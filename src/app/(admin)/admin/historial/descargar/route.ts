@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { perfilActual, esAdministradora } from "@/lib/sesion";
-import { renglonesDelHistorial } from "@/lib/exportar";
+import { renglonesDelHistorial, propuestasDelHistorial } from "@/lib/exportar";
 import { leerEstados, libroDelHistorial } from "@/lib/exportar-libro";
 
 /**
@@ -16,8 +16,12 @@ export async function GET(peticion: NextRequest) {
   }
 
   const estados = leerEstados(peticion.nextUrl.searchParams.get("estados"));
+  const conPropuestas = peticion.nextUrl.searchParams.get("propuestas") === "1";
   const renglones = await renglonesDelHistorial(estados);
-  const libro = await libroDelHistorial(renglones);
+  const libro = await libroDelHistorial(
+    renglones,
+    conPropuestas ? await propuestasDelHistorial() : undefined
+  );
 
   const fecha = new Date().toISOString().slice(0, 10);
 

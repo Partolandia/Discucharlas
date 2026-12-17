@@ -769,6 +769,43 @@ export type Database = {
         }
       ]
     }
+    session_photos: {
+      Row: {
+        id: string,
+        session_id: string,
+        user_id: string,
+        url: string,
+        created_at: string
+      }
+      Insert: {
+        id?: string,
+        session_id: string,
+        user_id: string,
+        url: string,
+        created_at?: string
+      }
+      Update: {
+        id?: string,
+        session_id?: string,
+        user_id?: string,
+        url?: string,
+        created_at?: string
+      }
+      Relationships: [
+        {
+          foreignKeyName: "session_photos_session_id_fkey"
+          columns: ["session_id"]
+          referencedRelation: "sessions"
+          referencedColumns: ["id"]
+        },
+        {
+          foreignKeyName: "session_photos_user_id_fkey"
+          columns: ["user_id"]
+          referencedRelation: "profiles"
+          referencedColumns: ["id"]
+        }
+      ]
+    }
     session_private_notes: {
       Row: {
         session_id: string,
@@ -807,19 +844,31 @@ export type Database = {
       Row: {
         session_id: string,
         user_id: string,
-        rating: number,
+        rating: number | null,
+        topic: number | null,
+        content: number | null,
+        discussion: number | null,
+        experience: number | null,
         updated_at: string
       }
       Insert: {
         session_id: string,
         user_id: string,
-        rating: number,
+        rating?: number | null,
+        topic?: number | null,
+        content?: number | null,
+        discussion?: number | null,
+        experience?: number | null,
         updated_at?: string
       }
       Update: {
         session_id?: string,
         user_id?: string,
-        rating?: number,
+        rating?: number | null,
+        topic?: number | null,
+        content?: number | null,
+        discussion?: number | null,
+        experience?: number | null,
         updated_at?: string
       }
       Relationships: [
@@ -1149,6 +1198,10 @@ export type Database = {
         session_id: string | null,
         average_rating: number | null,
         rating_count: number | null,
+        topic_rating: number | null,
+        content_rating: number | null,
+        discussion_rating: number | null,
+        experience_rating: number | null,
         comment_count: number | null,
         attendee_count: number | null,
         rsvp_yes_count: number | null

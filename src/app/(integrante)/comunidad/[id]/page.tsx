@@ -2,12 +2,19 @@ import { notFound } from "next/navigation";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { exigirIntegrante } from "@/lib/sesion";
 import { directorioDelClub, nombreDe } from "@/lib/club";
-import { iniciales } from "@/lib/nombres";
+import { iniciales, acentoDe } from "@/lib/nombres";
 import { hace } from "@/lib/fechas";
 import { Backline } from "@/components/prototipo/Backline";
 import { Responder } from "@/components/comunidad/Responder";
 import { BotonCorazon } from "@/components/comunidad/BotonCorazon";
 import { CuerpoMensaje } from "@/components/comunidad/CuerpoMensaje";
+
+/** El círculo de cada quien lleva el color que eligió en su perfil. */
+function acento(directorio: Awaited<ReturnType<typeof directorioDelClub>>, id: string | null) {
+  return {
+    ["--acento-persona" as string]: acentoDe(id ?? "", directorio.get(id ?? "")?.avatar_color),
+  };
+}
 
 export default async function Hilo({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -52,7 +59,9 @@ export default async function Hilo({ params }: { params: Promise<{ id: string }>
 
       <div>
         <article className="community-thread-message">
-          <span className="community-avatar">{iniciales(autor)}</span>
+          <span className="community-avatar" style={acento(directorio, hilo.user_id)}>
+            {iniciales(autor)}
+          </span>
           <div>
             <strong>
               {autor} · {hace(hilo.created_at)}
@@ -70,7 +79,9 @@ export default async function Hilo({ params }: { params: Promise<{ id: string }>
           const quien = nombreDe(directorio, r.user_id);
           return (
             <article key={r.id} className="community-thread-message">
-              <span className="community-avatar">{iniciales(quien)}</span>
+              <span className="community-avatar" style={acento(directorio, r.user_id)}>
+                {iniciales(quien)}
+              </span>
               <div>
                 <strong>
                   {quien} · {hace(r.created_at)}

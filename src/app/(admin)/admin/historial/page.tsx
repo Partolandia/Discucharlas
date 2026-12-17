@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { exigirAdministradora } from "@/lib/sesion";
-import { renglonesDelHistorial } from "@/lib/exportar";
+import { renglonesDelHistorial, propuestasDelHistorial } from "@/lib/exportar";
 import {
   ESTADOS_EXPORTABLES,
   leerEstados,
-  TITULOS,
-  CLAVES,
   type EstadoExportable,
 } from "@/lib/exportar-libro";
 import { ESTADOS_SESION } from "@/lib/dominio";
@@ -14,23 +12,28 @@ import { Backline } from "@/components/prototipo/Backline";
 export const metadata = { title: "Historial" };
 
 /** Alterna un estado conservando los demás, para los chips de filtro. */
-function rutaCon(estados: EstadoExportable[], estado: EstadoExportable) {
+function rutaCon(estados: EstadoExportable[], estado: EstadoExportable, propuestas: boolean) {
   const siguiente = estados.includes(estado)
     ? estados.filter((e) => e !== estado)
     : [...estados, estado];
   const orden = ESTADOS_EXPORTABLES.filter((e) => siguiente.includes(e));
-  return `/admin/historial?estados=${(orden.length ? orden : ["past"]).join(",")}`;
+  const lista = orden.length ? orden : ["past"];
+  return `/admin/historial?estados=${lista.join(",")}${propuestas ? "&propuestas=1" : ""}`;
 }
 
 export default async function Historial({
   searchParams,
 }: {
-  searchParams: Promise<{ estados?: string }>;
+  searchParams: Promise<{ estados?: string; propuestas?: string }>;
 }) {
   await exigirAdministradora();
-  const { estados: pedido } = await searchParams;
+  const { estados: pedido, propuestas: pedidoPropuestas } = await searchParams;
   const estados = leerEstados(pedido ?? null);
-  const renglones = await renglonesDelHistorial(estados);
+  const conPropuestas = pedidoPropuestas === "1";
+  const [renglones, propuestas] = await Promise.all([
+    renglonesDelHistorial(estados),
+    conPropuestas ? propuestasDelHistorial() : Promise.resolve([]),
+  ]);
 
   return (
     <section className="page admin-history-page active" id="exportar-historial" data-admin-page="true">
@@ -59,7 +62,7 @@ export default async function Historial({
         </div>
 
         <div className="admin-history-filter-group">
-          <span className="admin-history-filter-label">Incluir en el Excel</span>
+          <span className="admin-history-filter-label">Incluir en el Excel · Discucharlas</span>
           <div className="admin-history-filter-chips">
             {ESTADOS_EXPORTABLES.map((e) => {
               const activo = estados.includes(e);
@@ -67,7 +70,7 @@ export default async function Historial({
                 <Link
                   key={e}
                   className="admin-history-chip"
-                  href={rutaCon(estados, e)}
+                  href={rutaCon(estados, e, conPropuestas)}
                   // Cada chip apunta a esta misma pantalla con otro filtro, y
                   // armar la vista previa cuesta varias consultas. Precargar
                   // las cuatro combinaciones que nadie va a tocar deja peticiones
@@ -82,12 +85,28 @@ export default async function Historial({
               );
             })}
           </div>
+
+          <span className="admin-history-filter-label">Podcast propuestos</span>
+          <div className="admin-history-filter-chips">
+            <Link
+              className="admin-history-chip"
+              href={`/admin/historial?estados=${estados.join(",")}${conPropuestas ? "" : "&propuestas=1"}`}
+              prefetch={false}
+              aria-pressed={conPropuestas}
+              data-activo={conPropuestas ? "si" : undefined}
+            >
+              <input type="checkbox" checked={conPropuestas} readOnly tabIndex={-1} />
+              <span>
+                Banco de propuestas{conPropuestas ? ` · ${propuestas.length}` : ""}
+              </span>
+            </Link>
+          </div>
         </div>
 
-        {renglones.length > 0 && (
+        {(renglones.length > 0 || conPropuestas) && (
           <a
             className="new admin-history-download"
-            href={`/admin/historial/descargar?estados=${estados.join(",")}`}
+            href={`/admin/historial/descargar?estados=${estados.join(",")}${conPropuestas ? "&propuestas=1" : ""}`}
           >
             ↓ Descargar Excel
           </a>
@@ -103,23 +122,44 @@ export default async function Historial({
           <div className="admin-history-empty">Ninguna discucharla con esos estados.</div>
         ) : (
           renglones.map((r) => (
-            <article key={r.id} className="admin-history-card admin-history-compact-card">
+            /* La tarjeta es la puerta a la ficha: ahí está el detalle que
+               aquí se resume. */
+            <Link
+              key={r.id}
+              className="admin-history-card admin-history-compact-card"
+              href={`/discucharla/${r.uuid}`}
+            >
               <div className="admin-history-card-head admin-history-compact-head">
                 <h3>{r.episodio || "Sin título"}</h3>
                 <span className="admin-history-status">{r.estado}</span>
               </div>
-              <p className="admin-history-podcast">{r.podcast}</p>
-              <div className="admin-history-compact-meta">
-                {CLAVES.map((clave, i) =>
-                  clave === "episodio" || clave === "estado" || clave === "podcast" ? null : (
-                    <div key={clave} className="admin-history-meta-item">
-                      <b>{TITULOS[i]}</b>
-                      <span>{String(r[clave] ?? "") || "—"}</span>
-                    </div>
-                  )
-                )}
+              <p className="admin-history-podcast">{[r.id, r.podcast].filter(Boolean).join(" · ")}</p>
+
+              <p className="admin-history-cuando">
+                <b>FECHA Y HORA</b>
+                <span>
+                  {[r.fecha || "Sin fecha", [r.inicio, r.fin].filter(Boolean).join("–")]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  {r.lugar && ` · ${r.lugar}`}
+                </span>
+              </p>
+
+              <div className="admin-history-cifras">
+                <div>
+                  <b>ASISTENCIA REAL</b>
+                  <strong>{r.numeroAsistentes === "" ? "—" : r.numeroAsistentes}</strong>
+                </div>
+                <div>
+                  <b>CALIFICACIÓN</b>
+                  <strong>{r.calificacion === "" ? "—" : r.calificacion}</strong>
+                </div>
+                <div>
+                  <b>COMENTARIOS</b>
+                  <strong>{r.comentarios === "" ? "—" : r.comentarios}</strong>
+                </div>
               </div>
-            </article>
+            </Link>
           ))
         )}
       </div>

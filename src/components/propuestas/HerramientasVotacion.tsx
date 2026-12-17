@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { FormularioAccion } from "@/components/admin/FormularioAccion";
-import { BotonAccion } from "@/components/admin/BotonAccion";
 import { Campo } from "@/components/ui/Campo";
 import { Aviso } from "@/components/ui/Aviso";
 import { masVotadas } from "@/lib/votaciones";
@@ -78,7 +77,7 @@ export function HerramientasVotacion({
         </button>
         <button
           className={`vote-admin-button${herramienta === "modificar" ? " activo" : ""}`}
-          disabled={!abierta && !borrador}
+          disabled={!abierta && !borrador && !cerrada}
           onClick={() => abrir("modificar")}
           type="button"
         >
@@ -188,7 +187,8 @@ export function HerramientasVotacion({
         </div>
       )}
 
-      {herramienta === "reabrir" && cerrada && ronda && (
+      {/* Cerrada la ronda, "modificar" es cambiar quién ganó. */}
+      {herramienta === "modificar" && cerrada && ronda && (
         <div className="club-panel" id="clubWinnerAdmin" data-admin-only="panel">
           <FormularioAccion
             accion={fijarGanadora}
@@ -212,16 +212,13 @@ export function HerramientasVotacion({
             </select>
             <Campo etiqueta="Nota" name="nota" maxLength={500} />
           </FormularioAccion>
+        </div>
+      )}
 
-          <BotonAccion
-            accion={reabrirRonda}
-            campos={{ ronda: ronda.id }}
-            clase="club-button"
-            id="clubReopenRound"
-            confirmacion="Se reabre esta votación con los votos que ya tenía y se borra el episodio elegido. ¿Seguimos?"
-          >
-            Reabrir votación
-          </BotonAccion>
+      {/* Reabrir no pide nada más que decidirse. */}
+      {herramienta === "reabrir" && cerrada && ronda && (
+        <div className="club-panel" id="clubReopenPanel" data-admin-only="panel">
+          <ConfirmarReapertura cerrar={() => setHerramienta(null)} ronda={ronda.id} />
         </div>
       )}
 
@@ -231,6 +228,30 @@ export function HerramientasVotacion({
         de próxima Discucharla.
       </p>
     </details>
+  );
+}
+
+/** Reabrir una ronda cerrada: la pregunta y las dos salidas, nada más. */
+function ConfirmarReapertura({ ronda, cerrar }: { ronda: string; cerrar: () => void }) {
+  const [estado, ejecutar, pendiente] = useActionState<Resultado, FormData>(reabrirRonda, {});
+
+  return (
+    <form action={ejecutar}>
+      <input name="ronda" type="hidden" value={ronda} />
+      <p className="club-muted">
+        Se reabre la votación con los votos que ya tenía y se borra el episodio elegido.
+        ¿Seguimos?
+      </p>
+      {estado.error && <Aviso>{estado.error}</Aviso>}
+      <div className="vote-builder-actions">
+        <button className="club-button" disabled={pendiente} type="submit">
+          {pendiente ? "Un momento…" : "Sí, hazlo"}
+        </button>
+        <button className="club-button secondary" onClick={cerrar} type="button">
+          Mejor no
+        </button>
+      </div>
+    </form>
   );
 }
 

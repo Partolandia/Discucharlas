@@ -481,6 +481,48 @@ export async function alternarAsistencia(
   return {};
 }
 
+/**
+ * Guarda de una vez la lista de quienes vinieron. La ficha la pre-llena con
+ * quienes confirmaron, pero manda lo que marque administración.
+ */
+export async function guardarAsistencia(
+  _previo: Resultado,
+  datos: FormData
+): Promise<Resultado> {
+  const perfil = await exigirAdministradora();
+  const sesion = z.string().uuid().safeParse(datos.get("sesion"));
+  if (!sesion.success) return { error: "No se sabe de qué Discucharla." };
+
+  const vinieron = datos
+    .getAll("asistente")
+    .map(String)
+    .filter((id) => z.string().uuid().safeParse(id).success);
+
+  const supabase = await crearClienteServidor();
+  const { data: registradas } = await supabase
+    .from("session_attendance")
+    .select("user_id")
+    .eq("session_id", sesion.data);
+
+  // Se reescribe la lista entera: marcar y desmarcar son la misma operación.
+  const filas = new Set([...(registradas ?? []).map((a) => a.user_id), ...vinieron]);
+  const { error } = await supabase.from("session_attendance").upsert(
+    [...filas].map((id) => ({
+      session_id: sesion.data,
+      user_id: id,
+      present: vinieron.includes(id),
+      recorded_by: perfil.id,
+    })),
+    { onConflict: "session_id,user_id" }
+  );
+
+  if (error) return { error: "No se pudo guardar la asistencia." };
+  revalidatePath(`/admin/discucharlas/${sesion.data}`);
+  revalidatePath(`/discucharla/${sesion.data}`);
+  revalidatePath("/admin/fichas");
+  return { exito: `Asistencia guardada: ${vinieron.length}.` };
+}
+
 // ---------------------------------------------------------------------------
 // votación
 // ---------------------------------------------------------------------------

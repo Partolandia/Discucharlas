@@ -18,6 +18,7 @@ import {
   revocarClaveDeInvitadas,
   rechazarSolicitud,
   reabrirSolicitud,
+  renovarInvitacion,
 } from "@/app/(admin)/admin/acciones";
 
 export const metadata = { title: "Accesos" };
@@ -64,10 +65,24 @@ export default async function AdminAccesos() {
 
   // Una solicitud aprobada enseña su ingreso dentro de la propia tarjeta.
   const porSolicitud = new Map<string, Ingreso>();
+  const vencimiento = new Map<string, string | null>();
   const sueltos: Ingreso[] = [];
   for (const i of invitaciones.data ?? []) {
-    if (i.request_id) porSolicitud.set(i.request_id, comoIngreso(i));
-    else sueltos.push(comoIngreso(i));
+    if (i.request_id) {
+      porSolicitud.set(i.request_id, comoIngreso(i));
+      vencimiento.set(i.request_id, i.expires_at ?? null);
+    } else sueltos.push(comoIngreso(i));
+  }
+
+  /*
+   * Un ingreso vencido ya no se puede usar, así que su solicitud deja la lista
+   * de arriba y baja a un renglón compacto desde donde se reactiva.
+   */
+  const vigentes = [];
+  const inactivas = [];
+  for (const s of solicitudes.data ?? []) {
+    if (porSolicitud.get(s.id)?.estado === "expired") inactivas.push(s);
+    else vigentes.push(s);
   }
 
   return (
@@ -93,8 +108,8 @@ export default async function AdminAccesos() {
           Solicitudes enviadas por las integrantes. Revisa cada propuesta y registra tu decisión.
         </p>
         <div id="inviteRequestList">
-          {solicitudes.data && solicitudes.data.length > 0 ? (
-            solicitudes.data.map((s) => {
+          {vigentes.length > 0 ? (
+            vigentes.map((s) => {
               const ingreso = porSolicitud.get(s.id);
 
               return (
@@ -154,6 +169,29 @@ export default async function AdminAccesos() {
             <p className="social-note">No hay solicitudes pendientes.</p>
           )}
         </div>
+
+        {inactivas.length > 0 && (
+          <div className="request-inactive">
+            <h3>Inactivas · ingreso vencido</h3>
+            <ul className="request-inactive-list">
+              {inactivas.map((s) => (
+                <li key={s.id}>
+                  <b>{s.invitee_name}</b>
+                  <span>{nombreDe(directorio, s.proposed_by)}</span>
+                  <span>Solicitud {fechaCorta(s.created_at)}</span>
+                  <span>Venció {fechaCorta(vencimiento.get(s.id) ?? s.created_at)}</span>
+                  <FormularioAccion
+                    accion={renovarInvitacion}
+                    clase="mini-btn primary"
+                    etiquetaEnvio="Reactivar"
+                  >
+                    <input type="hidden" name="invitacion" value={porSolicitud.get(s.id)!.id} />
+                  </FormularioAccion>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       <FormularioAccion

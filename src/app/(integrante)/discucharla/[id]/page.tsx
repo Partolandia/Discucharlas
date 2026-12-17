@@ -9,7 +9,9 @@ import { Asistencia } from "@/components/discucharla/Asistencia";
 import { Aportes } from "@/components/discucharla/Aportes";
 import { NotaPrivada } from "@/components/discucharla/NotaPrivada";
 import { ResumenEpisodio } from "@/components/discucharla/ResumenEpisodio";
-import { Calificacion } from "@/components/discucharla/Calificacion";
+import { Calificacion, type Promedios } from "@/components/discucharla/Calificacion";
+import { FotosDelEvento } from "@/components/discucharla/FotosDelEvento";
+import { Asistentes } from "@/components/admin/Asistentes";
 import { Comentar } from "@/components/discucharla/Comentar";
 import { AgregarEnlace } from "@/components/discucharla/AgregarEnlace";
 import { ControlesSesionAdmin } from "@/components/discucharla/ControlesSesionAdmin";
@@ -37,11 +39,17 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
         .is("deleted_at", null)
         .order("created_at"),
       supabase.from("session_materials").select("*").eq("session_id", id).order("created_at"),
-      supabase.from("session_ratings").select("rating").eq("session_id", id).maybeSingle(),
+      supabase.from("session_ratings").select("*").eq("session_id", id).maybeSingle(),
       supabase.from("session_stats").select("*").eq("session_id", id).maybeSingle(),
       supabase.from("session_attendance").select("user_id, present").eq("session_id", id),
       directorioDelClub(),
     ]);
+
+  const { data: fotos } = await supabase
+    .from("session_photos")
+    .select("id, url, user_id")
+    .eq("session_id", id)
+    .order("created_at");
 
   const estado = sesion.status as EstadoSesion;
   const abierta = estado === "upcoming";
@@ -228,7 +236,7 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
           {comentarios.data && comentarios.data.length > 0 ? (
             comentarios.data.map((c) => (
               <article key={c.id} className="session-comment">
-                <b>{nombreDe(directorio, c.user_id)}</b>
+                <b>{nombreDe(directorio, c.user_id)}:</b>
                 <p style={{ whiteSpace: "pre-line" }}>{c.body}</p>
               </article>
             ))
@@ -239,7 +247,8 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
         <Comentar sesion={id} />
       </section>
 
-      {realizada && (
+      {/* Se califica desde que la sesión está agendada y después de vivirla. */}
+      {(abierta || realizada) && (
         <>
           <div className="session-section-label post-label">
             <span>DESPUÉS DEL ENCUENTRO</span>
@@ -247,28 +256,61 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
           </div>
 
           <Calificacion
-            sesion={id}
-            miCalificacion={miCalificacion.data?.rating ?? null}
+            mias={rubrosDe(miCalificacion.data)}
             promedio={stats.data?.average_rating ?? null}
+            promedios={{
+              topic: stats.data?.topic_rating ?? null,
+              content: stats.data?.content_rating ?? null,
+              discussion: stats.data?.discussion_rating ?? null,
+              experience: stats.data?.experience_rating ?? null,
+            }}
+            sesion={id}
           />
 
-          {esAdmin && asistencia.data && asistencia.data.some((a) => a.present) && (
-            <section className="content-card session-card club-actual">
-              <div className="club-kicker">SOLO ADMINISTRACIÓN</div>
-              <h3>Asistencia real</h3>
-              <p className="club-muted">Este registro no se muestra a las integrantes.</p>
-              <p>
-                {asistencia.data
-                  .filter((a) => a.present)
-                  .map((a) => nombreDe(directorio, a.user_id))
-                  .join(", ")}
-              </p>
-            </section>
-          )}
+          <FotosDelEvento
+            fotos={(fotos ?? []).map((f) => ({
+              id: f.id,
+              url: f.url,
+              mia: f.user_id === perfil.id,
+              autora: nombreDe(directorio, f.user_id),
+            }))}
+            puedeBorrarTodo={esAdmin}
+            sesion={id}
+          />
         </>
+      )}
+
+      {esAdmin && (abierta || realizada) && (
+        <Asistentes
+          integrantes={[...directorio.values()]
+            .map((i) => ({
+              id: i.id,
+              nombre: nombreDe(directorio, i.id),
+              confirmo: (rsvps.data ?? []).some((r) => r.user_id === i.id && r.response === "yes"),
+              vino: (asistencia.data ?? []).some((a) => a.user_id === i.id && a.present),
+            }))
+            .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))}
+          realizada={realizada}
+          sesion={id}
+        />
       )}
     </section>
   );
+}
+
+/** Lo que yo califiqué, con los cuatro rubros siempre presentes. */
+function rubrosDe(fila: {
+  topic: number | null;
+  content: number | null;
+  discussion: number | null;
+  experience: number | null;
+} | null): Promedios {
+  return {
+    topic: fila?.topic ?? null,
+    content: fila?.content ?? null,
+    discussion: fila?.discussion ?? null,
+    experience: fila?.experience ?? null,
+  };
 }
 
 function capitalizar(texto: string) {

@@ -64,29 +64,30 @@ export default async function AdminIntegrantes() {
 
           return (
             <div key={p.id} className="member-admin-row" data-member-key={p.id}>
-              <div>
-                <b>{nombre}</b>
+              {/* Todo el resumen de la cuenta en dos renglones: la lista es
+                  larga y antes cada persona ocupaba media pantalla. */}
+              <div className="member-admin-datos">
+                <p className="member-admin-nombre">
+                  <b>{nombre}</b>
+                  {p.is_owner ? (
+                    <span className="member-role-pill">PROPIETARIA</span>
+                  ) : (
+                    p.role === "admin" && <span className="member-role-pill">ADMINISTRADOR</span>
+                  )}
+                  <span className={`status-pill member-status ${suspendida ? "suspended" : "active"}`}>
+                    {suspendida ? "Suspendido" : "Activo"}
+                  </span>
+                  {p.id === yo.id && <span className="member-admin-yo">Eres tú</span>}
+                </p>
                 <small
                   className="member-attendance-note"
                   title="Asistencia real registrada en Discucharlas realizadas."
                 >
+                  {p.email} ·{" "}
                   {veces
                     ? `Asistió a ${veces} ${veces === 1 ? "Discucharla" : "Discucharlas"}`
                     : "Sin asistencias registradas"}
                 </small>
-                {p.is_owner ? (
-                  <span className="member-role-pill">PROPIETARIA</span>
-                ) : (
-                  p.role === "admin" && <span className="member-role-pill">ADMINISTRADOR</span>
-                )}
-                <small>
-                  Estado:{" "}
-                  <span className={`status-pill member-status ${suspendida ? "suspended" : "active"}`}>
-                    {suspendida ? "Suspendido" : "Activo"}
-                  </span>
-                  {p.id === yo.id && " · Eres tú"}
-                </small>
-                <small>{p.email}</small>
               </div>
 
               <div className="member-admin-actions">

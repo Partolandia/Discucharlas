@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { exigirIntegrante, exigirAdministradora } from "@/lib/sesion";
+import { guardarImagen, borrarImagen } from "@/lib/imagenes";
 
 export type Resultado = { error?: string; exito?: string };
 
@@ -147,31 +148,86 @@ export async function guardarNotaPrivada(
 
 const calificacion = z.object({
   sesion: z.string().uuid(),
+  rubro: z.enum(["topic", "content", "discussion", "experience"]),
   valor: z.coerce.number().int().min(1).max(5),
 });
 
+/** Cada rubro se guarda por separado: se puede votar uno y volver luego. */
 export async function calificarEpisodio(
   _previo: Resultado,
   datos: FormData
 ): Promise<Resultado> {
   const perfil = await exigirIntegrante();
+  const [rubro, valor] = String(datos.get("voto") ?? "").split(":");
   const leido = calificacion.safeParse({
     sesion: datos.get("sesion"),
-    valor: datos.get("valor"),
+    rubro,
+    valor,
   });
   if (!leido.success) return { error: "Calificación no válida." };
 
   const supabase = await crearClienteServidor();
+  const fila = {
+    session_id: leido.data.sesion,
+    user_id: perfil.id,
+    topic: leido.data.rubro === "topic" ? leido.data.valor : undefined,
+    content: leido.data.rubro === "content" ? leido.data.valor : undefined,
+    discussion: leido.data.rubro === "discussion" ? leido.data.valor : undefined,
+    experience: leido.data.rubro === "experience" ? leido.data.valor : undefined,
+  };
   const { error } = await supabase
     .from("session_ratings")
-    .upsert(
-      { session_id: leido.data.sesion, user_id: perfil.id, rating: leido.data.valor },
-      { onConflict: "session_id,user_id" }
-    );
+    .upsert(fila, { onConflict: "session_id,user_id" });
 
   if (error) return { error: "No se pudo guardar tu calificación." };
   revalidatePath(`/discucharla/${leido.data.sesion}`);
   return {};
+}
+
+/** Una foto del encuentro. Cualquier integrante sube; cada quien borra la suya. */
+export async function subirFoto(_previo: Resultado, datos: FormData): Promise<Resultado> {
+  const perfil = await exigirIntegrante();
+  const sesion = z.string().uuid().safeParse(datos.get("sesion"));
+  if (!sesion.success) return { error: "No se sabe de qué Discucharla." };
+
+  const archivos = datos.getAll("fotos").filter((f) => f instanceof File && f.size > 0);
+  if (archivos.length === 0) return { error: "Elige al menos una foto." };
+
+  const supabase = await crearClienteServidor();
+  for (const archivo of archivos) {
+    const subida = await guardarImagen(archivo, `sesiones/${sesion.data}/fotos`);
+    if (subida.error) return { error: subida.error };
+    const { error } = await supabase.from("session_photos").insert({
+      session_id: sesion.data,
+      user_id: perfil.id,
+      url: subida.url!,
+    });
+    if (error) return { error: "No se pudo guardar la foto." };
+  }
+
+  revalidatePath(`/discucharla/${sesion.data}`);
+  return { exito: archivos.length === 1 ? "Foto subida." : `${archivos.length} fotos subidas.` };
+}
+
+export async function borrarFoto(_previo: Resultado, datos: FormData): Promise<Resultado> {
+  await exigirIntegrante();
+  const foto = z.string().uuid().safeParse(datos.get("foto"));
+  if (!foto.success) return { error: "No se sabe qué foto." };
+
+  const supabase = await crearClienteServidor();
+  const { data: fila } = await supabase
+    .from("session_photos")
+    .select("session_id, url")
+    .eq("id", foto.data)
+    .maybeSingle();
+
+  // RLS decide si se puede: solo su autora o administración.
+  const { error } = await supabase.from("session_photos").delete().eq("id", foto.data);
+  if (error) return { error: "No se pudo quitar la foto." };
+
+  await borrarImagen(fila?.url);
+  if (fila) revalidatePath(`/discucharla/${fila.session_id}`);
+  return { exito: "Foto quitada." };
 }
 
 const comentario = z.object({

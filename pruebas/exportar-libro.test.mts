@@ -12,6 +12,7 @@ import { libroDelHistorial, leerEstados, TITULOS, type Renglon } from "../src/li
 
 const RENGLONES: Renglon[] = [
   {
+    uuid: "6f1f3f4a-0000-4000-8000-000000000001",
     id: "DC-0001",
     episodio: "Lo que no se hereda",
     podcast: "Radio Ambulante",
@@ -29,6 +30,7 @@ const RENGLONES: Renglon[] = [
   },
   {
     // Una sesión cancelada de la que casi no se registró nada.
+    uuid: "6f1f3f4a-0000-4000-8000-000000000002",
     id: "DC-0002",
     episodio: "La que no pudo ser",
     podcast: "Mar Abierto",

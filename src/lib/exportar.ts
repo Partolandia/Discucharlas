@@ -4,7 +4,7 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { nombreCompleto } from "@/lib/sesion";
 import { ESTADOS_SESION, type EstadoSesion } from "@/lib/dominio";
 import { hora } from "@/lib/fechas";
-import type { EstadoExportable, Renglon } from "@/lib/exportar-libro";
+import type { EstadoExportable, Renglon, RenglonPropuesta } from "@/lib/exportar-libro";
 
 /**
  * Arma exactamente las filas que se van a descargar, para que la vista previa
@@ -41,6 +41,7 @@ export async function renglonesDelHistorial(estados: EstadoExportable[]): Promis
     const dato = estadisticas.get(s.id);
 
     return {
+      uuid: s.id,
       id: s.human_id,
       episodio: s.episode_title,
       podcast: s.podcast_name,
@@ -57,4 +58,32 @@ export async function renglonesDelHistorial(estados: EstadoExportable[]): Promis
       comentarios: dato?.comment_count ?? "",
     };
   });
+}
+
+const ESTADO_PROPUESTA: Record<string, string> = {
+  active: "En el banco",
+  suspended: "Suspendida",
+  used: "Ya se escuchó",
+  deleted: "Eliminada",
+};
+
+/** El banco de propuestas, para la hoja "Podcast propuestos" del Excel. */
+export async function propuestasDelHistorial(): Promise<RenglonPropuesta[]> {
+  const supabase = await crearClienteServidor();
+  const [propuestas, perfiles] = await Promise.all([
+    supabase.from("podcast_proposals").select("*").order("created_at", { ascending: false }),
+    supabase.from("profiles").select("id, first_name, last_name"),
+  ]);
+
+  const nombres = new Map((perfiles.data ?? []).map((p) => [p.id, nombreCompleto(p)]));
+
+  return (propuestas.data ?? []).map((p) => ({
+    episodio: p.episode_title,
+    podcast: p.podcast_name,
+    propuestaPor: (p.proposed_by && nombres.get(p.proposed_by)) || "",
+    estado: ESTADO_PROPUESTA[p.status] ?? p.status,
+    duracion: p.duration ?? "",
+    enlace: p.episode_url ?? "",
+    fecha: p.created_at.slice(0, 10),
+  }));
 }

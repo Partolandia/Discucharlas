@@ -23,6 +23,28 @@ export const CATEGORIAS_APORTE = [
 
 export type CategoriaAporte = (typeof CATEGORIAS_APORTE)[number]["valor"];
 
+/** Los cuatro rubros que se califican de una Discucharla, en su orden. */
+export const RUBROS = [
+  { clave: "topic", titulo: "Tema del podcast", explicacion: "Me interesó mucho el tema" },
+  {
+    clave: "content",
+    titulo: "Contenido del podcast",
+    explicacion: "Me gustó cómo lo explicaron en el podcast",
+  },
+  {
+    clave: "discussion",
+    titulo: "Discusión generada",
+    explicacion: "Independientemente del podcast, la discusión que se generó me gustó",
+  },
+  {
+    clave: "experience",
+    titulo: "Experiencia de la discucharla",
+    explicacion: "Independientemente del podcast y la discusión, me la pasé súper",
+  },
+] as const;
+
+export type Rubro = (typeof RUBROS)[number]["clave"];
+
 // Colores de la leyenda del calendario (prototipo sesiones v2).
 export const ESTADOS_SESION = {
   draft: { texto: "Borrador", color: "#426fa6" },

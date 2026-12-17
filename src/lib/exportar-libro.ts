@@ -8,7 +8,7 @@ import ExcelJS from "exceljs";
  * silencio.
  */
 
-export const ESTADOS_EXPORTABLES = ["past", "cancelled", "draft"] as const;
+export const ESTADOS_EXPORTABLES = ["past", "cancelled", "draft", "upcoming"] as const;
 export type EstadoExportable = (typeof ESTADOS_EXPORTABLES)[number];
 
 export function leerEstados(valor: string | null): EstadoExportable[] {
@@ -18,6 +18,8 @@ export function leerEstados(valor: string | null): EstadoExportable[] {
 }
 
 export type Renglon = {
+  /** Identificador real de la sesión; no sale al Excel, enlaza a la ficha. */
+  uuid: string;
   id: string;
   episodio: string;
   podcast: string;
@@ -54,7 +56,28 @@ const COLUMNAS: { clave: keyof Renglon; titulo: string; ancho: number }[] = [
 export const TITULOS = COLUMNAS.map((c) => c.titulo);
 export const CLAVES = COLUMNAS.map((c) => c.clave);
 
-export async function libroDelHistorial(renglones: Renglon[]) {
+/** Una propuesta del banco, tal como se va a su propia hoja. */
+export type RenglonPropuesta = {
+  episodio: string;
+  podcast: string;
+  propuestaPor: string;
+  estado: string;
+  duracion: string;
+  enlace: string;
+  fecha: string;
+};
+
+const COLUMNAS_PROPUESTAS: { clave: keyof RenglonPropuesta; titulo: string; ancho: number }[] = [
+  { clave: "episodio", titulo: "Episodio", ancho: 40 },
+  { clave: "podcast", titulo: "Podcast", ancho: 26 },
+  { clave: "propuestaPor", titulo: "Propuesta por", ancho: 24 },
+  { clave: "estado", titulo: "Estado", ancho: 14 },
+  { clave: "duracion", titulo: "Duración", ancho: 14 },
+  { clave: "enlace", titulo: "Enlace del episodio", ancho: 40 },
+  { clave: "fecha", titulo: "Fecha de la propuesta", ancho: 20 },
+];
+
+export async function libroDelHistorial(renglones: Renglon[], propuestas?: RenglonPropuesta[]) {
   const libro = new ExcelJS.Workbook();
   libro.creator = "Discucharlas";
   libro.created = new Date();
@@ -74,6 +97,24 @@ export async function libroDelHistorial(renglones: Renglon[]) {
   hoja.getColumn("asistentes").alignment = { wrapText: true, vertical: "top" };
   hoja.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: COLUMNAS.length } };
   hoja.views = [{ state: "frozen", ySplit: 1 }];
+
+  // Las propuestas no son Discucharlas: van en su propia hoja, y solo si se
+  // pidieron en el filtro.
+  if (propuestas) {
+    const segunda = libro.addWorksheet("Podcast propuestos");
+    segunda.columns = COLUMNAS_PROPUESTAS.map((c) => ({
+      header: c.titulo,
+      key: c.clave,
+      width: c.ancho,
+    }));
+    const cabecera = segunda.getRow(1);
+    cabecera.font = { bold: true, color: { argb: "FFFBF6EE" } };
+    cabecera.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF24152E" } };
+    cabecera.alignment = { vertical: "middle" };
+    cabecera.height = 22;
+    for (const p of propuestas) segunda.addRow(p);
+    segunda.views = [{ state: "frozen", ySplit: 1 }];
+  }
 
   return Buffer.from(await libro.xlsx.writeBuffer());
 }

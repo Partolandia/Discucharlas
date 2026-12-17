@@ -70,7 +70,12 @@ export function PantallaComunidad({ hilos }: { hilos: HiloComunidad[] }) {
         ) : (
           hilos.map((h) => (
             <article key={h.id} className="community-post-card social-feed-card">
-              <span className="community-avatar" style={{ background: h.color }}>
+              {/* El color viaja en una variable: el prototipo pinta el fondo
+                  del círculo con `!important` y le ganaría al estilo suelto. */}
+              <span
+                className="community-avatar"
+                style={{ ["--acento-persona" as string]: h.color }}
+              >
                 {h.iniciales}
               </span>
               <div className="community-post-main">

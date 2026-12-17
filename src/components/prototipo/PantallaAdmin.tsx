@@ -26,8 +26,14 @@ const MOSAICOS = [
   {
     ruta: "/admin/discucharlas",
     imagen: IMAGENES.adminCrear,
-    titulo: "Crear",
+    titulo: "Crear ficha",
     texto: "Nueva ficha de Discucharla",
+  },
+  {
+    ruta: "/admin/fichas",
+    imagen: IMAGENES.adminHistorial,
+    titulo: "Ver fichas",
+    texto: "Ver todas las discucharlas y asistencias",
   },
 ];
 
