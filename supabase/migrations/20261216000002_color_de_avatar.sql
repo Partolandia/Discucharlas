@@ -6,8 +6,11 @@ alter table public.profiles
     check (avatar_color is null or avatar_color ~ '^#[0-9a-fA-F]{6}$');
 
 -- La vista enumera sus columnas, así que hay que volver a crearla para que el
--- club y Comunidad puedan pintar el color de cada quien.
-create or replace view public.member_directory
+-- club y Comunidad puedan pintar el color de cada quien. Se tira primero:
+-- `create or replace` no deja meter una columna en medio de la lista.
+drop view if exists public.member_directory;
+
+create view public.member_directory
 with (security_invoker = false) as
   select
     p.id,

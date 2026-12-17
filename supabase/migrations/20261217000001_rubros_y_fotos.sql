@@ -46,8 +46,12 @@ create policy photos_delete_own_or_admin on public.session_photos
 grant select, insert, delete on public.session_photos to authenticated;
 
 -- El promedio de cada rubro se publica aquí porque la calificación individual
--- solo la ve su autora: sin esta vista nadie podría ver el promedio.
-create or replace view public.session_stats
+-- solo la ve su autora: sin esta vista nadie podría ver el promedio. Se tira
+-- primero porque las columnas nuevas van en medio y `create or replace` solo
+-- deja agregarlas al final.
+drop view if exists public.session_stats;
+
+create view public.session_stats
 with (security_invoker = false) as
   select
     s.id as session_id,
