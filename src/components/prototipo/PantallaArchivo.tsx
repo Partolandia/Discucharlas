@@ -83,7 +83,7 @@ export function PantallaArchivo({
             type="button"
             onClick={() => router.push("/admin/discucharlas?proxima=1")}
           >
-            + Crear Nueva Ficha
+            + Crear
           </button>
         )}
       </div>

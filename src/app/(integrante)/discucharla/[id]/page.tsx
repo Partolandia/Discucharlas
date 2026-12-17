@@ -205,10 +205,11 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
         <div className="session-card-head">
           <div>
             <span className="mini-kicker">PARA COMPARTIR</span>
-            <h2>Fotos y materiales</h2>
+            <h2>Enlaces y materiales</h2>
           </div>
           <p className="session-head-note">
-            Links, artículos, posts, imágenes o cualquier cosa que sume a la conversación.
+            Links, artículos, posts o cualquier cosa que sume a la conversación. Las fotos van en
+            Memorias del evento.
           </p>
         </div>
         {materiales.data && materiales.data.length > 0 ? (
@@ -225,7 +226,7 @@ export default async function Discucharla({ params }: { params: Promise<{ id: st
             ))}
           </ul>
         ) : (
-          <div className="empty-gallery">Todavía no hay fotografías ni materiales.</div>
+          <div className="empty-gallery">Todavía no hay materiales.</div>
         )}
         <AgregarEnlace sesion={id} />
       </section>

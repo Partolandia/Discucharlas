@@ -114,12 +114,17 @@ export default async function AdminAccesos() {
 
               return (
                 <article className="social-request" data-request-status={s.status} key={s.id}>
-                  <strong>{s.invitee_name}</strong>
-                  <span className="social-request-status">{ESTADO_SOLICITUD[s.status]}</span>
+                  {/* Nombre, quién la propuso y el estado caben en dos renglones. */}
+                  <div className="social-request-head">
+                    <div>
+                      <strong>{s.invitee_name}</strong>
+                      <small>
+                        {nombreDe(directorio, s.proposed_by)} · {fechaHoraCorta(s.created_at)}
+                      </small>
+                    </div>
+                    <span className="social-request-status">{ESTADO_SOLICITUD[s.status]}</span>
+                  </div>
                   {s.note && <p>{s.note}</p>}
-                  <small>
-                    {nombreDe(directorio, s.proposed_by)} · {fechaHoraCorta(s.created_at)}
-                  </small>
 
                   {/*
                    * Igual que el prototipo: una vez aprobada, la tarjeta deja de
@@ -140,7 +145,7 @@ export default async function AdminAccesos() {
                       <BotonAccion
                         accion={rechazarSolicitud}
                         campos={{ solicitud: s.id }}
-                        clase="club-button secondary"
+                        clase="club-button secondary request-reject"
                         confirmacion="La propuesta se marca como rechazada. Quien la hizo no recibe aviso."
                       >
                         Rechazar

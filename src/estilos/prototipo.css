@@ -100,8 +100,28 @@
   display: none !important;
 }
 
+/*
+ * El enlace de regreso y el banner de la pantalla casi se tocan: el hueco de
+ * antes era de una franja que ya no está.
+ */
 .disc-admin-view [data-admin-page="true"] > .backline {
-  margin-top: 4px !important;
+  min-height: 0 !important;
+  margin-top: 0 !important;
+  padding: 2px 0 4px !important;
+}
+
+.disc-admin-view [data-admin-page="true"] > .backline button {
+  padding: 0 2px !important;
+  font-size: 17px !important;
+}
+
+/* Y entre el banner y lo primero de la pantalla tampoco hace falta aire. */
+.disc-admin-view [data-admin-page="true"] > .editorial-head {
+  margin-bottom: 6px !important;
+}
+
+.disc-admin-view [data-admin-page="true"] > .editorial-head + * {
+  margin-top: 0 !important;
 }
 
 #club .club-sessions-refresh {
@@ -776,8 +796,47 @@
   padding: 10px 11px;
 }
 
+/* Nombre y quién lo propuso van pegados; el estado se va a la derecha. */
+#accesos .social-request-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#accesos .social-request-head > strong,
+#accesos .social-request > strong {
+  margin: 0 !important;
+}
+
+#accesos .social-request-head small {
+  display: block;
+  margin-top: 1px;
+}
+
+#accesos .social-request-status {
+  flex: 0 0 auto;
+  margin-left: 0;
+  padding: 3px 7px;
+}
+
 #accesos .social-request p {
-  margin: 4px 0;
+  margin: 5px 0 0;
+}
+
+#accesos .social-request .club-actions {
+  margin: 7px 0 0 !important;
+}
+
+/* Rechazar no es una acción destructiva: coral suave, no rojo de alarma. */
+#accesos .social-request .club-actions button.request-reject {
+  border-color: rgba(240, 93, 80, 0.45) !important;
+  background: rgba(240, 93, 80, 0.1) !important;
+  color: #b8402f !important;
+}
+
+#accesos .social-request .entry-request-controls {
+  margin-top: 7px;
 }
 
 #accesos .access-section-label {
@@ -1432,11 +1491,15 @@
   object-fit: cover;
 }
 
+/* Tres por renglón y dos renglones y medio a la vista: el resto se recorre. */
 #sesion .session-photos-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   margin: 8px 0;
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 #sesion .session-photos-grid figure {
@@ -1447,10 +1510,62 @@
   aspect-ratio: 1;
 }
 
+#sesion .session-photos-grid figure > button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
 #sesion .session-photos-grid img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* La foto en grande: ocupa la pantalla y se cierra tocando donde sea. */
+.session-photo-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px;
+  background: rgba(36, 21, 46, 0.92);
+  cursor: zoom-out;
+}
+
+.session-photo-viewer img {
+  max-width: 100%;
+  max-height: 80vh;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.session-photo-viewer span {
+  color: var(--white);
+  font-size: 11px;
+}
+
+.session-photo-viewer > button {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--white);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
 }
 
 #sesion .session-photos-grid form {
@@ -1547,9 +1662,26 @@
   margin: 8px 0;
 }
 
+/* Siete nombres no necesitan media pantalla: renglones juntos y casilla
+ * chica, que es una lista para repasar de un vistazo. */
 .session-attendees-grid .club-option {
-  margin: 0;
+  margin: 0 !important;
+  border: 0 !important;
+  padding: 2px 0 !important;
+  background: none !important;
+  min-height: 0 !important;
+  gap: 6px !important;
   font-size: 11px;
+}
+
+.session-attendees-grid .club-option input[type="checkbox"] {
+  width: 15px !important;
+  height: 15px !important;
+  margin: 0 !important;
+}
+
+.session-attendees-grid .club-option span {
+  line-height: 1.3;
 }
 
 .session-attendees-actions {
@@ -1931,14 +2063,21 @@
  * Crear ficha no filtra nada, así que se separa de las pestañas y se queda en
  * coral, a la derecha, donde sobraba espacio.
  */
-/* Con cinco filtros ya no caben en un renglón: en vez de esconder
- * "Borradores" detrás de un desplazamiento, la fila baja lo que sobre. */
+/* Los cinco filtros y "Crear" caben en un solo renglón si se aprietan: la
+ * fila despareja se veía peor que la letra chica. */
 #archivo .archive-tabs-row {
   display: flex;
   align-items: stretch;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-wrap: nowrap;
+  gap: 4px;
   margin-bottom: 10px;
+}
+
+#archivo .archive-tabs-row button {
+  padding: 7px 8px !important;
+  font-size: 9px !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
 }
 
 #archivo .archive-tabs-row #archiveTabs {
@@ -1968,7 +2107,6 @@
   flex: 0 0 auto;
   border: 1px solid var(--coral) !important;
   border-radius: 999px;
-  padding: 7px 12px;
   background: var(--coral) !important;
   color: var(--white) !important;
   font-size: 9.5px;
@@ -1978,14 +2116,101 @@
 }
 
 /*
+ * El sistema visual del prototipo nombra una por una las pantallas de
+ * administración, así que las que nacieron después se quedaban sin banner:
+ * el texto flotaba sobre el fondo y la ilustración caía debajo.
+ */
+#fichas-admin .admin-editorial-head,
+#asistencia-admin .admin-editorial-head {
+  position: relative !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  overflow: hidden !important;
+  margin: 0 -12px 8px !important;
+  border-bottom: 1px solid rgb(217, 204, 185) !important;
+  padding: 14px 16px !important;
+  min-height: 0 !important;
+  background: linear-gradient(112deg, rgb(243, 236, 228) 0%, rgb(247, 241, 231) 100%) !important;
+  color: var(--admin-ink) !important;
+}
+
+#fichas-admin .admin-editorial-head::before,
+#asistencia-admin .admin-editorial-head::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 16px !important;
+  bottom: 0 !important;
+  width: 48px !important;
+  height: 3px !important;
+  border-radius: 5px !important;
+  background: var(--admin-gold) !important;
+}
+
+#fichas-admin .admin-editorial-head .editorial-head-copy,
+#asistencia-admin .admin-editorial-head .editorial-head-copy {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#fichas-admin .admin-editorial-head .eyebrow,
+#asistencia-admin .admin-editorial-head .eyebrow {
+  color: rgb(167, 120, 0) !important;
+  font-size: 8px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.15em !important;
+}
+
+#fichas-admin .admin-editorial-head .page-title,
+#asistencia-admin .admin-editorial-head .page-title {
+  margin: 1px 0 0 !important;
+  color: var(--admin-ink) !important;
+  font: 500 23px/1.08 var(--serif) !important;
+  letter-spacing: -0.025em !important;
+}
+
+#fichas-admin .admin-editorial-head p,
+#asistencia-admin .admin-editorial-head p {
+  margin: 3px 0 0 !important;
+  color: var(--admin-ink-2) !important;
+  font-size: 11px !important;
+}
+
+/* La ilustración se alinea a la derecha, a la altura de los tres textos. */
+#fichas-admin .editorial-head-admin-art {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: 72px;
+  height: 56px;
+  margin: 0 0 3px;
+  pointer-events: none;
+}
+
+#fichas-admin .editorial-head-admin-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+}
+
+/*
  * En la lista de fichas los botones competían por el ancho con el título y lo
  * partían en una palabra por renglón. Van debajo, en su propia fila.
  */
-#crear .member-admin-row {
+#crear .member-admin-row,
+#fichas-admin .member-admin-row {
   grid-template-columns: minmax(0, 1fr);
 }
 
-#crear .member-admin-actions {
+#crear .member-admin-actions,
+#fichas-admin .member-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   justify-content: flex-end;
   padding-top: 9px;
   border-top: 1px solid var(--line);
@@ -1993,7 +2218,8 @@
 
 /* Los tres comparten forma: "Cancelar" venía rectangular por ser una acción
  * delicada, pero en una fila de tres se nota como un error. */
-#crear .member-admin-actions .mini-btn {
+#crear .member-admin-actions .mini-btn,
+#fichas-admin .member-admin-actions .mini-btn {
   min-height: 32px;
   border-radius: 999px !important;
   padding: 8px 12px;
@@ -2001,7 +2227,8 @@
 }
 
 /* La confirmación ocupa toda la fila; si no, se encima con los otros botones. */
-#crear .member-admin-actions form:has(.confirm-box) {
+#crear .member-admin-actions form:has(.confirm-box),
+#fichas-admin .member-admin-actions form:has(.confirm-box) {
   flex: 1 1 100%;
 }
 

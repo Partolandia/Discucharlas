@@ -310,29 +310,3 @@ export async function agregarEnlace(_previo: Resultado, datos: FormData): Promis
   return {};
 }
 
-/** Una imagen compartida con el resto de materiales, no del encuentro. */
-export async function agregarImagen(_previo: Resultado, datos: FormData): Promise<Resultado> {
-  const perfil = await exigirIntegrante();
-  const sesion = z.string().uuid().safeParse(datos.get("sesion"));
-  if (!sesion.success) return { error: "No se sabe de qué Discucharla." };
-
-  const archivo = datos.get("imagen");
-  if (!(archivo instanceof File) || archivo.size === 0) return { error: "Elige una imagen." };
-
-  const subida = await guardarImagen(archivo, `sesiones/${sesion.data}/materiales`);
-  if (subida.error) return { error: subida.error };
-
-  const supabase = await crearClienteServidor();
-  const { error } = await supabase.from("session_materials").insert({
-    session_id: sesion.data,
-    user_id: perfil.id,
-    type: "image",
-    title: archivo.name.replace(/\.[a-z0-9]+$/i, "") || "Imagen",
-    url_or_path: subida.url!,
-    mime_type: archivo.type || null,
-  });
-
-  if (error) return { error: "No se pudo guardar la imagen." };
-  revalidatePath(`/discucharla/${sesion.data}`);
-  return { exito: "Imagen compartida." };
-}
