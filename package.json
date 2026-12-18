@@ -16,6 +16,7 @@
     "tipos": "node scripts/generar-tipos.mjs",
     "sembrar": "node scripts/sembrar.mjs",
     "test:excel": "node --experimental-strip-types pruebas/exportar-libro.test.mts",
+    "test:importar": "node --experimental-strip-types pruebas/importar-libro.test.mts",
     "diagnostico": "node scripts/diagnostico.mjs",
     "configurar": "node scripts/configurar.mjs",
     "verificar": "node scripts/verificar.mjs",

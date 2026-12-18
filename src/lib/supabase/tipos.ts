@@ -941,7 +941,8 @@ export type Database = {
         focus_y: number,
         image_path_baseline: string | null,
         focus_x_baseline: number | null,
-        focus_y_baseline: number | null
+        focus_y_baseline: number | null,
+        source: string
       }
       Insert: {
         id?: string,
@@ -963,7 +964,8 @@ export type Database = {
         focus_y?: number,
         image_path_baseline?: string | null,
         focus_x_baseline?: number | null,
-        focus_y_baseline?: number | null
+        focus_y_baseline?: number | null,
+        source?: string
       }
       Update: {
         id?: string,
@@ -985,7 +987,8 @@ export type Database = {
         focus_y?: number,
         image_path_baseline?: string | null,
         focus_x_baseline?: number | null,
-        focus_y_baseline?: number | null
+        focus_y_baseline?: number | null,
+        source?: string
       }
       Relationships: [
         {
@@ -1223,6 +1226,10 @@ export type Database = {
         p_session_id: string
       }
       Returns: undefined
+    }
+    sincronizar_folio_sesiones: {
+      Args: Record<PropertyKey, never>
+      Returns: number
     }
     active_admin_count: {
       Args: Record<PropertyKey, never>

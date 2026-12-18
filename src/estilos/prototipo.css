@@ -1397,6 +1397,42 @@
   color: inherit;
 }
 
+/* Cargar va debajo de descargar: primero se baja el formato, se llena y se
+ * vuelve a subir. El input de archivo real se esconde tras la pastilla. */
+#exportar-historial .admin-history-upload {
+  margin-top: 8px;
+}
+
+#exportar-historial .admin-history-upload input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#exportar-historial .admin-history-upload-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border: 1px solid var(--admin-accent);
+  border-radius: 999px;
+  background: var(--admin-tint);
+  color: var(--admin-accent-dark);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#exportar-historial .admin-history-upload > small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
 #exportar-historial .admin-history-cuando {
   display: flex;
   flex-wrap: wrap;

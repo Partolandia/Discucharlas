@@ -8,6 +8,7 @@ import { crearClienteAdministrador } from "@/lib/supabase/administrador";
 import { exigirAdministradora } from "@/lib/sesion";
 import { borrarImagen, guardarImagen } from "@/lib/imagenes";
 import { hashear, nuevoToken, nuevaClaveDeInvitada } from "@/lib/tokens";
+import { leerLibroDelHistorial, llaveDeFicha } from "@/lib/importar-libro";
 export type Resultado = { error?: string; exito?: string; secreto?: string };
 
 /**
@@ -222,6 +223,92 @@ export async function activarDiscucharla(_previo: Resultado, datos: FormData): P
   revalidatePath("/inicio");
   revalidatePath("/calendario");
   return { exito: "Activada. El club ya la ve en Inicio." };
+}
+
+/**
+ * Carga del historial viejo desde el Excel del club.
+ *
+ * El archivo es el mismo que se descarga. Cada renglón nuevo se vuelve una
+ * ficha; lo que ya existe se deja en paz, porque el registro de antes de la
+ * app se sube de una vez y luego se corrige a mano, no al revés.
+ */
+export async function cargarHistorial(_previo: Resultado, datos: FormData): Promise<Resultado> {
+  const perfil = await exigirAdministradora();
+
+  const archivo = datos.get("libro");
+  if (!(archivo instanceof File) || archivo.size === 0) return { error: "Elige un archivo .xlsx." };
+
+  const { fichas, descartados } = await leerLibroDelHistorial(await archivo.arrayBuffer());
+  if (fichas.length === 0) {
+    return { error: descartados[0]?.motivo ?? "El archivo no trae ninguna Discucharla." };
+  }
+
+  const supabase = await crearClienteServidor();
+  const { data: existentes, error: fallo } = await supabase
+    .from("sessions")
+    .select("human_id, episode_title, date");
+  if (fallo) return { error: "No se pudo leer el historial actual." };
+
+  const conocidas = new Set(
+    (existentes ?? []).map((s) => llaveDeFicha(s.episode_title, s.date))
+  );
+  const folios = new Set((existentes ?? []).map((s) => s.human_id));
+
+  let creadas = 0;
+  let repetidas = 0;
+  const fallidas: string[] = [];
+
+  for (const f of fichas) {
+    const llave = llaveDeFicha(f.episodio, f.fecha);
+    if (conocidas.has(llave)) {
+      repetidas++;
+      continue;
+    }
+
+    // El folio del archivo se respeta si está libre; si no, lo pone la base.
+    const folio = f.folio && !folios.has(f.folio) ? { human_id: f.folio } : {};
+
+    const { error } = await supabase.from("sessions").insert({
+      ...folio,
+      episode_title: f.episodio,
+      podcast_name: f.podcast,
+      episode_url: f.enlace,
+      date: f.fecha,
+      start_time: f.inicio,
+      end_time: f.fin,
+      place: f.lugar,
+      status: f.estado,
+      summary: f.resumen,
+      source: "excel",
+      created_by: perfil.id,
+    });
+
+    if (error) {
+      // El índice único también atrapa repeticiones dentro del mismo archivo.
+      if (error.code === "23505") repetidas++;
+      else fallidas.push(`${f.folio ?? f.episodio}: ${error.message}`);
+      continue;
+    }
+
+    creadas++;
+    conocidas.add(llave);
+    if (f.folio) folios.add(f.folio);
+  }
+
+  // Si el archivo trajo DC-0037, la siguiente ficha de la app sale con DC-0038.
+  await supabase.rpc("sincronizar_folio_sesiones");
+
+  revalidatePath("/admin/historial");
+  revalidatePath("/admin/fichas");
+  revalidatePath("/nuestras-discucharlas");
+
+  if (creadas === 0 && fallidas.length > 0) return { error: fallidas[0] };
+
+  const partes = [`${creadas} ${creadas === 1 ? "ficha creada" : "fichas creadas"}`];
+  if (repetidas > 0) partes.push(`${repetidas} ya estaban`);
+  if (descartados.length > 0) partes.push(`${descartados.length} sin fecha o sin episodio`);
+  if (fallidas.length > 0) partes.push(`${fallidas.length} con error`);
+  return { exito: `${partes.join(", ")}.` };
 }
 
 const cambioEstadoSesion = z.object({

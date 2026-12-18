@@ -8,6 +8,7 @@ import {
 } from "@/lib/exportar-libro";
 import { ESTADOS_SESION } from "@/lib/dominio";
 import { Backline } from "@/components/prototipo/Backline";
+import { CargarHistorial } from "@/components/admin/CargarHistorial";
 
 export const metadata = { title: "Historial" };
 
@@ -103,14 +104,16 @@ export default async function Historial({
           </div>
         </div>
 
-        {(renglones.length > 0 || conPropuestas) && (
-          <a
-            className="new admin-history-download"
-            href={`/admin/historial/descargar?estados=${estados.join(",")}${conPropuestas ? "&propuestas=1" : ""}`}
-          >
-            ↓ Descargar Excel
-          </a>
-        )}
+        {/* Se descarga aunque el registro esté vacío: el archivo también es el
+            formato que hay que llenar para cargarlo. */}
+        <a
+          className="new admin-history-download"
+          href={`/admin/historial/descargar?estados=${estados.join(",")}${conPropuestas ? "&propuestas=1" : ""}`}
+        >
+          ↓ Descargar Excel
+        </a>
+
+        <CargarHistorial />
 
         <small className="admin-history-privacy">
           Las notas privadas de integrantes no forman parte de esta exportación.
