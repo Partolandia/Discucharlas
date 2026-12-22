@@ -1,6 +1,7 @@
 import { CascaronPublico } from "@/components/CascaronPublico";
 import { FormularioAcceso } from "@/components/FormularioAcceso";
 import { Aviso } from "@/components/ui/Aviso";
+import { RescateDeEnlace } from "@/components/RescateDeEnlace";
 
 export const metadata = { title: "Entrar" };
 
@@ -24,6 +25,8 @@ export default async function Entrar({
       entrada="Con el correo y la contraseña que creaste al aceptar tu invitación."
     >
       <div className="space-y-5">
+        {/* Un enlace de correo que aterrice aquí por error sigue su camino. */}
+        <RescateDeEnlace />
         {aviso && <Aviso tono="neutro">{aviso}</Aviso>}
         <FormularioAcceso volver={volver} />
       </div>

@@ -7,8 +7,19 @@ export async function GET(peticion: NextRequest) {
   const codigo = url.searchParams.get("code");
   const siguiente = url.searchParams.get("siguiente") ?? "/inicio";
 
+  // Solo destinos internos: un `siguiente` absoluto sería un redirect abierto.
+  const destino = siguiente.startsWith("/") ? siguiente : "/inicio";
+
+  /*
+   * Sin código no siempre hay error: los enlaces del flujo antiguo traen la
+   * sesión en el fragmento, que el navegador no manda al servidor pero sí
+   * arrastra hasta el destino. Allá la recoge `RescateDeEnlace`.
+   */
   if (!codigo) {
-    return NextResponse.redirect(new URL("/entrar?motivo=enlace-invalido", url.origin));
+    if (url.searchParams.get("error") ?? url.searchParams.get("error_code")) {
+      return NextResponse.redirect(new URL("/entrar?motivo=enlace-vencido", url.origin));
+    }
+    return NextResponse.redirect(new URL(destino, url.origin));
   }
 
   const supabase = await crearClienteServidor();
@@ -18,7 +29,5 @@ export async function GET(peticion: NextRequest) {
     return NextResponse.redirect(new URL("/entrar?motivo=enlace-vencido", url.origin));
   }
 
-  // Solo destinos internos: un `siguiente` absoluto sería un redirect abierto.
-  const destino = siguiente.startsWith("/") ? siguiente : "/inicio";
   return NextResponse.redirect(new URL(destino, url.origin));
 }

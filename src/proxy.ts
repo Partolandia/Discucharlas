@@ -3,7 +3,17 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // /vista-previa solo existe fuera de producción: la propia página responde 404
 // cuando NODE_ENV es production, así que dejarla pasar aquí no abre nada.
-const RUTAS_PUBLICAS = ["/", "/entrar", "/invitada", "/invitacion", "/offline.html", "/vista-previa"];
+// `/auth/callback` tiene que ser pública: a ella se llega desde el correo,
+// cuando la sesión todavía no existe porque el código está sin canjear.
+const RUTAS_PUBLICAS = [
+  "/",
+  "/entrar",
+  "/auth",
+  "/invitada",
+  "/invitacion",
+  "/offline.html",
+  "/vista-previa",
+];
 
 function esPublica(ruta: string) {
   return RUTAS_PUBLICAS.some((p) => ruta === p || ruta.startsWith(`${p}/`));
