@@ -20,6 +20,25 @@ export function fechaLarga(fechaISO: string) {
   }).format(comoFecha(fechaISO));
 }
 
+/** Igual que `fechaLarga`, con el año: el historial cruza varios. */
+export function fechaLargaConAnio(fechaISO: string) {
+  return new Intl.DateTimeFormat("es-MX", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: ZONA_HORARIA_CLUB,
+  }).format(comoFecha(fechaISO));
+}
+
+/** El año en la zona del club, para agrupar el historial. */
+export function anioDe(fechaISO: string) {
+  return new Intl.DateTimeFormat("es-MX", {
+    year: "numeric",
+    timeZone: ZONA_HORARIA_CLUB,
+  }).format(comoFecha(fechaISO));
+}
+
 export function fechaCorta(fechaISO: string) {
   return new Intl.DateTimeFormat("es-MX", {
     day: "numeric",

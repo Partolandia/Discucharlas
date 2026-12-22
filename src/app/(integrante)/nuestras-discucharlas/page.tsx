@@ -1,6 +1,6 @@
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { exigirIntegrante, esAdministradora } from "@/lib/sesion";
-import { fechaLarga, hora12 } from "@/lib/fechas";
+import { fechaLargaConAnio, anioDe, hora12 } from "@/lib/fechas";
 import { PantallaArchivo, type FichaArchivo } from "@/components/prototipo/PantallaArchivo";
 
 export const metadata = { title: "Historial de Discucharlas" };
@@ -19,11 +19,17 @@ export default async function HistorialDeDiscucharlas() {
     id: s.id,
     titulo: s.episode_title,
     meta: [
-      s.date ? capitalizar(`${fechaLarga(s.date)}${hora12(s.start_time) ? ` · ${hora12(s.start_time)}` : ""}`) : "Fecha por confirmar",
+      s.date
+        ? capitalizar(
+            `${fechaLargaConAnio(s.date)}${hora12(s.start_time) ? ` · ${hora12(s.start_time)}` : ""}`
+          )
+        : "Fecha por confirmar",
       s.place,
     ]
       .filter(Boolean)
       .join(" · "),
+    // El historial ya cruza varios años: la lista los separa.
+    anio: s.date ? anioDe(s.date) : null,
     estado: s.status as FichaArchivo["estado"],
     portada: s.image_path,
   }));

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Backline } from "@/components/prototipo/Backline";
 
@@ -8,6 +8,8 @@ export type FichaArchivo = {
   id: string;
   titulo: string;
   meta: string;
+  /** Para el rótulo que separa un año de otro; null si no tiene fecha. */
+  anio: string | null;
   estado: "draft" | "upcoming" | "past" | "cancelled";
   portada: string | null;
 };
@@ -89,9 +91,15 @@ export function PantallaArchivo({
       </div>
 
       <div className="archive-list-editorial" id="archiveList">
-        {visibles.map((f) => (
+        {visibles.map((f, i) => (
+          <Fragment key={f.id}>
+            {/* La lista baja por años: cuando cambia, se anuncia. */}
+            {f.anio !== (i === 0 ? null : visibles[i - 1].anio) && (
+              <div className="archive-year">
+                <span>{f.anio ?? "Sin fecha"}</span>
+              </div>
+            )}
           <article
-            key={f.id}
             className={`archive-item archive-item-editorial${f.estado === "upcoming" ? " archive-featured" : ""}`}
             data-status={f.estado}
             role="button"
@@ -117,6 +125,7 @@ export function PantallaArchivo({
             </div>
             <b className="archive-arrow">›</b>
           </article>
+          </Fragment>
         ))}
       </div>
 

@@ -340,6 +340,46 @@ export async function cambiarEstadoDiscucharla(
   return {};
 }
 
+/**
+ * Borra una ficha cancelada.
+ *
+ * Solo las canceladas: una realizada es la memoria del club y una próxima
+ * todavía le importa a alguien. Al irse se lleva sus confirmaciones, aportes,
+ * comentarios y fotos, que es justo lo que se quiere cuando el encuentro no
+ * ocurrió.
+ */
+export async function eliminarDiscucharla(
+  _previo: Resultado,
+  datos: FormData
+): Promise<Resultado> {
+  await exigirAdministradora();
+  const id = z.string().uuid().safeParse(datos.get("sesion"));
+  if (!id.success) return { error: "Discucharla no válida." };
+
+  const supabase = await crearClienteServidor();
+  const { data: sesion } = await supabase
+    .from("sessions")
+    .select("status, image_path")
+    .eq("id", id.data)
+    .maybeSingle();
+
+  if (!sesion) return { error: "Esa ficha ya no existe." };
+  if (sesion.status !== "cancelled") {
+    return { error: "Solo se eliminan las canceladas. Cancélala antes." };
+  }
+
+  const { error } = await supabase.from("sessions").delete().eq("id", id.data);
+  if (error) return { error: comoMensaje(error, "No se pudo eliminar la ficha.")! };
+
+  await borrarImagen(sesion.image_path);
+
+  revalidatePath("/admin/fichas");
+  revalidatePath("/admin/historial");
+  revalidatePath("/nuestras-discucharlas");
+  revalidatePath("/calendario");
+  return { exito: "Ficha eliminada." };
+}
+
 const actualizacionFicha = z.object({
   sesion: z.string().uuid(),
   episodio: z.string().trim().min(1, "Ponle el título del episodio.").max(200),

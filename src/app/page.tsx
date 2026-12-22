@@ -1,6 +1,7 @@
 import Link from "next/link";
 import InstalarApp from "@/components/InstalarApp";
 import RegistrarServiceWorker from "@/components/RegistrarServiceWorker";
+import { RescateDeEnlace } from "@/components/RescateDeEnlace";
 
 const RITUAL = [
   {
@@ -61,6 +62,7 @@ export default function Landing() {
   return (
     <main className="min-h-dvh bg-[var(--color-papel)]">
       <RegistrarServiceWorker />
+      <RescateDeEnlace />
 
       {/* ------------------------------------------------------------------ */}
       {/* Portada                                                             */}

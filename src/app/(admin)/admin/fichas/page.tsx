@@ -5,7 +5,11 @@ import { ESTADOS_SESION, type EstadoSesion } from "@/lib/dominio";
 import { IMAGENES } from "@/lib/prototipo";
 import { Backline } from "@/components/prototipo/Backline";
 import { BotonAccion } from "@/components/admin/BotonAccion";
-import { activarDiscucharla, cambiarEstadoDiscucharla } from "@/app/(admin)/admin/acciones";
+import {
+  activarDiscucharla,
+  cambiarEstadoDiscucharla,
+  eliminarDiscucharla,
+} from "@/app/(admin)/admin/acciones";
 
 export const metadata = { title: "Ver fichas" };
 
@@ -82,6 +86,17 @@ export default async function AdminFichas() {
                         Cancelar
                       </BotonAccion>
                     </>
+                  )}
+
+                  {s.status === "cancelled" && (
+                    <BotonAccion
+                      accion={eliminarDiscucharla}
+                      campos={{ sesion: s.id }}
+                      tono="delicado"
+                      confirmacion="¿Estás segura? Se borra la ficha para siempre, con sus confirmaciones, aportes, comentarios y fotos."
+                    >
+                      Eliminar
+                    </BotonAccion>
                   )}
 
                   {(s.status === "past" || s.status === "upcoming") && (

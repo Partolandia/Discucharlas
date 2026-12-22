@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { aceptarInvitacion, type Resultado } from "@/app/invitacion/acciones";
 import { Aviso } from "@/components/ui/Aviso";
 import { InputContrasena } from "@/components/ui/InputContrasena";
@@ -17,8 +17,39 @@ export function FormularioInvitacion({
 }) {
   const [estado, accion, pendiente] = useActionState<Resultado, FormData>(aceptarInvitacion, {});
 
+  /*
+   * Los campos van controlados a propósito. React vacía el formulario en cuanto
+   * termina la acción, y aquí la acción termina cada vez que un dato no pasa:
+   * sin esto, un correo mal escrito borraba todo lo demás.
+   */
+  const [valores, setValores] = useState({
+    nombre,
+    apellido: "",
+    email: correo ?? "",
+    telefono: "",
+    password: "",
+    confirmacion: "",
+  });
+
+  const escribir = (campo: keyof typeof valores) => (e: { target: { value: string } }) =>
+    setValores((previo) => ({ ...previo, [campo]: e.target.value }));
+
+  // El campo señalado se queda esperando el dedo: es el único que hay que tocar.
+  const formulario = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!estado.campo) return;
+    const campo = formulario.current?.elements.namedItem(estado.campo);
+    if (campo instanceof HTMLInputElement) {
+      campo.focus();
+      campo.select();
+    }
+  }, [estado]);
+
+  const marcado = (campo: string) =>
+    estado.campo === campo ? "form-input campo-con-error" : "form-input";
+
   return (
-    <form action={accion} className="member-invite-form-card">
+    <form action={accion} className="member-invite-form-card" ref={formulario}>
       <input type="hidden" name="token" value={token} />
 
       <div className="member-invite-form-head">
@@ -36,10 +67,11 @@ export function FormularioInvitacion({
         <label>
           Nombre*
           <input
-            className="form-input"
+            className={marcado("nombre")}
             name="nombre"
             autoComplete="given-name"
-            defaultValue={nombre}
+            value={valores.nombre}
+            onChange={escribir("nombre")}
             required
             maxLength={80}
           />
@@ -47,9 +79,11 @@ export function FormularioInvitacion({
         <label>
           Apellido
           <input
-            className="form-input"
+            className={marcado("apellido")}
             name="apellido"
             autoComplete="family-name"
+            value={valores.apellido}
+            onChange={escribir("apellido")}
             maxLength={80}
           />
         </label>
@@ -58,11 +92,12 @@ export function FormularioInvitacion({
       <label>
         Correo electrónico*
         <input
-          className="form-input"
+          className={marcado("email")}
           name="email"
           type="email"
           autoComplete="email"
-          defaultValue={correo ?? ""}
+          value={valores.email}
+          onChange={escribir("email")}
           readOnly={Boolean(correo)}
           required
         />
@@ -71,7 +106,16 @@ export function FormularioInvitacion({
 
       <label>
         Teléfono / WhatsApp*
-        <input className="form-input" name="telefono" type="tel" autoComplete="tel" required maxLength={40} />
+        <input
+          className={marcado("telefono")}
+          name="telefono"
+          type="tel"
+          autoComplete="tel"
+          value={valores.telefono}
+          onChange={escribir("telefono")}
+          required
+          maxLength={40}
+        />
         <small>Solo lo ven las administradoras del club.</small>
       </label>
 
@@ -79,18 +123,22 @@ export function FormularioInvitacion({
         <label>
           Contraseña*
           <InputContrasena
-            className="form-input"
+            className={marcado("password")}
             name="password"
             autoComplete="new-password"
+            value={valores.password}
+            onChange={escribir("password")}
             required
           />
         </label>
         <label>
           Confirmar contraseña*
           <InputContrasena
-            className="form-input"
+            className={marcado("confirmacion")}
             name="confirmacion"
             autoComplete="new-password"
+            value={valores.confirmacion}
+            onChange={escribir("confirmacion")}
             required
           />
         </label>

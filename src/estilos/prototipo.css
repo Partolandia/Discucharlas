@@ -2197,6 +2197,37 @@
   color: var(--white) !important;
 }
 
+/* El campo que hay que corregir se marca en coral; lo escrito se conserva. */
+.member-invite-form-card .form-input.campo-con-error {
+  border-color: var(--coral) !important;
+  background: rgba(240, 93, 80, 0.07) !important;
+}
+
+/* El año separa la lista: una línea con el número encima, como un rótulo de
+ * archivero. Es un renglón, no una tarjeta, para no competir con las fichas. */
+#archivo .archive-year {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 2px 2px;
+}
+
+#archivo .archive-year::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--line);
+}
+
+#archivo .archive-year span {
+  color: var(--aub);
+  font: 500 17px/1 var(--serif);
+}
+
+#archivo .archive-list-editorial > .archive-year:first-child {
+  margin-top: 4px;
+}
+
 #archivo .archive-new-ficha {
   flex: 0 0 auto;
   border: 1px solid var(--coral) !important;

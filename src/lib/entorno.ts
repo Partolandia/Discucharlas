@@ -22,8 +22,26 @@ export function entornoPublico() {
 
 export const ZONA_HORARIA_CLUB = process.env.CLUB_TIMEZONE ?? "America/Mexico_City";
 
+/**
+ * La dirección pública del club: con ella se arman los enlaces que viajan por
+ * correo (invitaciones y recuperación de contraseña).
+ *
+ * En producción manda el dominio del despliegue aunque `NEXT_PUBLIC_SITE_URL`
+ * traiga un `localhost` heredado del entorno local: un correo con localhost no
+ * le sirve a nadie.
+ */
 export function urlDelSitio() {
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const declarada = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
+  const despliegue = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : null;
+
+  if (declarada && !(despliegue && /^https?:\/\/(localhost|127\.0\.0\.1)/.test(declarada))) {
+    return declarada;
+  }
+  return despliegue ?? declarada ?? "http://localhost:3000";
 }
 
 /** Llave de servicio. Solo servidor: nunca debe llegar al navegador. */

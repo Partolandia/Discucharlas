@@ -7,7 +7,8 @@ import { crearClienteAdministrador } from "@/lib/supabase/administrador";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { hashear } from "@/lib/tokens";
 
-export type Resultado = { error?: string };
+/** `campo` señala cuál dato hay que corregir, para no borrar los demás. */
+export type Resultado = { error?: string; campo?: string };
 
 const alta = z
   .object({
@@ -21,6 +22,7 @@ const alta = z
   })
   .refine((d) => d.password === d.confirmacion, {
     message: "Las dos contraseñas no coinciden.",
+    path: ["confirmacion"],
   });
 
 /**
@@ -44,7 +46,10 @@ export async function aceptarInvitacion(
     password: datos.get("password"),
     confirmacion: datos.get("confirmacion"),
   });
-  if (!leido.success) return { error: leido.error.issues[0].message };
+  if (!leido.success) {
+    const fallo = leido.error.issues[0];
+    return { error: fallo.message, campo: String(fallo.path[0] ?? "") };
+  }
 
   const admin = crearClienteAdministrador();
   const hash = hashear(leido.data.token);
@@ -96,10 +101,12 @@ export async function aceptarInvitacion(
       .update({ status: "unused", used_at: null })
       .eq("id", invitacion.id);
 
+    const repetido = Boolean(errorAlta?.message?.includes("already"));
     return {
-      error: errorAlta?.message?.includes("already")
+      error: repetido
         ? "Ya existe una cuenta con ese correo. Entra con tu contraseña."
         : "No se pudo crear tu cuenta. Inténtalo otra vez.",
+      campo: repetido ? "email" : undefined,
     };
   }
 
