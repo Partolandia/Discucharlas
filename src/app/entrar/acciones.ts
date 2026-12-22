@@ -75,9 +75,23 @@ export async function pedirRecuperacion(
   }
 
   const supabase = await crearClienteServidor();
-  await supabase.auth.resetPasswordForEmail(correo.data, {
+  const { error } = await supabase.auth.resetPasswordForEmail(correo.data, {
     redirectTo: `${urlDelSitio()}/auth/callback?siguiente=/entrar/nueva-contrasena`,
   });
+
+  /*
+   * El tope de correos es del proyecto, no de la cuenta: decirlo no revela
+   * quién pertenece al club, y callarlo dejaba a la persona esperando un
+   * correo que nunca iba a salir.
+   */
+  if (error?.code === "over_email_send_rate_limit" || error?.status === 429) {
+    return {
+      error: "Se pidieron varios correos seguidos. Espera unos minutos y vuelve a intentarlo.",
+    };
+  }
+  if (error) {
+    console.error("[discucharlas] no se pudo enviar la recuperación:", error.message);
+  }
 
   // Respuesta idéntica exista o no la cuenta: no confirmamos quién es del club.
   return {
